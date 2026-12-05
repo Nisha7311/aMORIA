@@ -1,7 +1,7 @@
 # DuoVerse Phase 1: inspection and pilot location proposal (2026-12-05)
 
 [V] verified, [R] reported by the owner, [W] web search, [U] unknown.
-Status: **proposal only. No Unity project, game code or game APK exists.**
+Status: **pilot location approved. No Unity project, game code or game APK exists.**
 
 ## Inspection
 
@@ -70,7 +70,7 @@ No Google Maps imagery or 3D content is to be extracted.
 | Mamallapuram (12.6190, 80.1940) | 79 | 1 | 190 | 22 | 21 |
 | Gangaikonda Cholapuram (11.2063, 79.4488) | 6 | 1 | 36 | 5 | 1 |
 
-## Proposed pilot: Thanjavur, around Brihadeeswarar Temple (awaiting approval)
+## Pilot: Thanjavur, around Brihadeeswarar Temple (approved by the owner 2026-12-05)
 
 - Far the most mapped buildings, so the most real footprints to match.
 - One unmistakable landmark and flat terrain suited to motorcycle driving.
