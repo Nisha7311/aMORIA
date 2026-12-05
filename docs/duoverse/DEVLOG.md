@@ -58,6 +58,20 @@ Build time about 38 minutes. **Not yet run on any device.**
 Owner reported on 2026-12-06 that the game runs. Phone model, second phone, controls,
 frame rate, heat and memory: not yet reported.
 
+### APK 0.2.0 (02:04): realism pass
+
+CC0 textures, procedural sky, post-processing, tiered temple tower, house facades,
+water banks, new trees, veshti. 38,292,664 bytes, same signing key as 0.1.0, signature
+verified. Screenshots rendered on the computer; **not yet tested on a phone**.
+
+### Racing universe request
+
+Owner asked to turn the game into a racing universe (dashboard, 100+ vehicles, garage,
+race modes, couple system, saving). The reference image was not attached.
+Started: rules only (`Core/Racing`): 102 fictional vehicle definitions, unlocking,
+upgrades, energy, quests, achievements, rewards, race tracking, save data.
+33 of 33 tests passed outside Unity. Nothing of it is in an APK or visible in the game.
+
 ### Open
 
 | Item | Needs |

@@ -16,12 +16,18 @@ namespace DuoVerse.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { PilotSceneBuilder.ScenePath },
-                locationPathName = "Builds/DuoVerse-devtest-0.1.0.apk",
+                locationPathName = "Builds/DuoVerse-devtest-0.2.0.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.Development
             });
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Build failed: " + report.summary.result);
+        }
+
+        public static void ShotsThenApk()
+        {
+            Screenshots.Capture();
+            Apk();
         }
 
         /// <summary>Scene and player settings; usable as a cloud build pre-export method.</summary>
@@ -30,8 +36,8 @@ namespace DuoVerse.EditorTools
             PilotSceneBuilder.Create();
             PlayerSettings.productName = "DuoVerse DevTest";
             PlayerSettings.companyName = "DuoVerse";
-            PlayerSettings.bundleVersion = "0.1.0";
-            PlayerSettings.Android.bundleVersionCode = 1;
+            PlayerSettings.bundleVersion = "0.2.0";
+            PlayerSettings.Android.bundleVersionCode = 2;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.duoverse.devtest");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);

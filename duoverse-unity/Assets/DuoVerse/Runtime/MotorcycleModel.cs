@@ -15,8 +15,11 @@ namespace DuoVerse
         MotorcycleController controller;
         Rigidbody body;
 
-        void Awake()
+        void Awake() { Assemble(); }
+
+        public void Assemble()
         {
+            if (steering != null) return;
             controller = GetComponent<MotorcycleController>();
             body = GetComponent<Rigidbody>();
             Transform v = ProcMesh.Joint("Visual", transform, Vector3.zero);

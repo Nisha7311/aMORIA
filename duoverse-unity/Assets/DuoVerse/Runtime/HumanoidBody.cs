@@ -13,14 +13,19 @@ namespace DuoVerse
 
         const float HipHeight = 0.93f, Thigh = 0.43f, Shin = 0.42f, UpperArm = 0.29f, Forearm = 0.26f;
 
-        Transform hips, spine, head;
+        Transform hips, spine, head, drape;
         readonly Transform[] leg = new Transform[2], knee = new Transform[2], arm = new Transform[2], elbow = new Transform[2];
         float phase, blendRide, blendCrouch, blendAir;
 
-        void Awake()
+        void Awake() { Assemble(); }
+
+        public void Assemble()
         {
-            hips = ProcMesh.Joint("Hips", transform, new Vector3(0, HipHeight, 0));
+            if (hips != null) return;
+            hips =ProcMesh.Joint("Hips", transform, new Vector3(0, HipHeight, 0));
             ProcMesh.Part("Waist", hips, ProcMesh.Tube(0.16f, 0.14f, -0.12f, 0.08f, 0.72f), veshti, Vector3.zero);
+            drape = ProcMesh.Part("Drape", hips, ProcMesh.Tube(0.14f, 0.162f, -0.8f, 0f, 0.74f), veshti, Vector3.zero);
+            ProcMesh.Part("Drape border", drape, ProcMesh.Tube(0.144f, 0.145f, -0.8f, -0.74f, 0.75f), border, Vector3.zero);
             ProcMesh.Part("Waist band", hips, ProcMesh.Tube(0.145f, 0.143f, 0.06f, 0.1f, 0.74f), border, Vector3.zero);
 
             spine = ProcMesh.Joint("Spine", hips, new Vector3(0, 0.08f, 0));
@@ -81,6 +86,11 @@ namespace DuoVerse
             hips.localPosition = Vector3.Lerp(new Vector3(0, hipY, 0), new Vector3(0, 0.12f, 0), blendRide);
 
             float lean = 3f * moving + 10f * running + 28f * blendCrouch;
+            // The wrapped cloth stretches fore and aft with the stride; seated or crouched,
+            // only the cloth on each leg is shown.
+            drape.gameObject.SetActive(blendRide < 0.1f && blendCrouch < 0.1f && blendAir < 0.3f);
+            drape.localScale = new Vector3(1f, 1f, 1f + Mathf.Abs(Mathf.Sin(phase)) * Mathf.Lerp(0.9f, 1.8f, running) * moving);
+
             spine.localRotation = Quaternion.Euler(Mathf.Lerp(lean + breathe * 0.7f, 22f, blendRide), Mathf.Sin(phase) * 4f * moving * (1 - blendRide), 0);
             head.localRotation = Quaternion.Euler(Mathf.Lerp(-lean * 0.6f, -18f, blendRide), 0, 0);
 

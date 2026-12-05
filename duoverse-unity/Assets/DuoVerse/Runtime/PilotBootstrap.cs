@@ -14,6 +14,8 @@ namespace DuoVerse
         {
             Application.targetFrameRate = 30;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            // Very dense screens render at 900 lines to protect frame rate and heat.
+            if (Screen.height > 900) Screen.SetResolution(Screen.width * 900 / Screen.height, 900, true);
             world.Build();
             if (vegetation != null) vegetation.Build();
             float x = world.Pilot.spawn_x, z = world.Pilot.spawn_z;

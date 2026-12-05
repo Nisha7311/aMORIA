@@ -10,7 +10,7 @@ Uses the C# compiler built into Windows. Run from this folder, as typed commands
 script file, no execution-policy change, nothing installed):
 
 ```powershell
-Add-Type -Path (Get-ChildItem Assets\DuoVerse\Core\*.cs, tools\*.cs).FullName -ReferencedAssemblies System.Web.Extensions, System.Core
+Add-Type -Path (Get-ChildItem Assets\DuoVerse\Core, tools -Recurse -Filter *.cs).FullName -ReferencedAssemblies System.Web.Extensions, System.Core
 ```
 
 ```powershell

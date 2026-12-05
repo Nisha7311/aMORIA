@@ -31,6 +31,9 @@ namespace DuoVerse
             Button("USE", new Vector2(-190, 420)).onDown = PlayerInput.PressUse;
             Button("JUMP", new Vector2(-190, 200)).onDown = PlayerInput.PressJump;
             Button("CROUCH", new Vector2(-420, 420)).onDown = PlayerInput.PressCrouch;
+            RectTransform clock = Box("TIME", Vector2.one, new Vector2(-130, -110), 150, new Color(0, 0, 0, 0.3f));
+            Label(clock, "TIME", 32);
+            clock.gameObject.AddComponent<HoldButton>().onDown = PlayerInput.PressTime;
             HoldButton brake = Button("BRAKE", new Vector2(-420, 200));
             brake.onDown = () => PlayerInput.Brake = true;
             brake.onUp = () => PlayerInput.Brake = false;
