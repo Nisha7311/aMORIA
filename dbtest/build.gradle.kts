@@ -17,5 +17,5 @@ dependencies {
 
 tasks.test {
     systemProperty("migrations.dir", rootProject.file("supabase/migrations").absolutePath)
-    inputs.dir(rootProject.file("supabase/migrations"))
+    inputs.dir(rootProject.file("supabase"))
 }
