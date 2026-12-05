@@ -30,15 +30,16 @@ namespace DuoVerse
 
             Button("USE", new Vector2(-190, 420)).onDown = PlayerInput.PressUse;
             Button("JUMP", new Vector2(-190, 200)).onDown = PlayerInput.PressJump;
+            Button("CROUCH", new Vector2(-420, 420)).onDown = PlayerInput.PressCrouch;
             HoldButton brake = Button("BRAKE", new Vector2(-420, 200));
             brake.onDown = () => PlayerInput.Brake = true;
             brake.onUp = () => PlayerInput.Brake = false;
 
-            Text credit = Label(transform, "Map data © OpenStreetMap contributors (ODbL)", 24);
+            Text credit = Label(transform, "Map data © OpenStreetMap contributors (ODbL)  |  Elevation: Copernicus DEM", 22);
             RectTransform rt = credit.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0);
             rt.offsetMin = rt.offsetMax = Vector2.zero;
-            rt.sizeDelta = new Vector2(700, 40);
+            rt.sizeDelta = new Vector2(1100, 40);
             rt.anchoredPosition = new Vector2(0, 24);
         }
 

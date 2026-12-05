@@ -24,7 +24,12 @@ namespace DuoVerse
 
         public void Flat(Vector3 a, Vector3 b, Vector3 c)
         {
-            Triangle(a, b, c, new Vector2(a.x, a.z), new Vector2(b.x, b.z), new Vector2(c.x, c.z));
+            // Texture coordinates in metres, projected along the face's main axis.
+            Vector3 n = Vector3.Cross(b - a, c - a);
+            float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z);
+            if (y >= x && y >= z) Triangle(a, b, c, new Vector2(a.x, a.z), new Vector2(b.x, b.z), new Vector2(c.x, c.z));
+            else if (x >= z) Triangle(a, b, c, new Vector2(a.z, a.y), new Vector2(b.z, b.y), new Vector2(c.z, c.y));
+            else Triangle(a, b, c, new Vector2(a.x, a.y), new Vector2(b.x, b.y), new Vector2(c.x, c.y));
         }
 
         public GameObject Build(string name, Transform parent, Material material, bool collider)

@@ -60,6 +60,15 @@ public static class GeoTests
         Check(Near(eve[0], 0, 2) && Near(eve[1], 270, 2), "equinox sunset in the west " + eve[0] + " " + eve[1]);
         Check(SunModel.Position(10.7828, 79.1318, 80, 0)[0] < -60, "midnight below horizon");
 
+        TerrainGrid grid = new TerrainGrid(0, 0, 10, 2, new float[] { 0, 1, 2, 5 });
+        Check(grid.Sample(0, 0) == 0 && grid.Sample(10, 10) == 5, "terrain corners");
+        Check(Near(grid.Sample(5, 5), 2.5, 1e-5) && Near(grid.Sample(10, 5), 3, 1e-5), "terrain follows the mesh triangles");
+        Check(grid.Sample(-50, 500) == 2, "terrain edge extended");
+        float[] dense = TerrainGrid.Densify(new float[] { 0, 0, 10, 0 }, 4);
+        Check(dense.Length == 8 && dense[6] == 10 && Near(dense[2], 10.0 / 3, 1e-4), "road densified");
+        Check(PolygonMath.Contains(c, 5, 5) && !PolygonMath.Contains(c, 15, 5), "point in outline");
+        Check(Near(PolygonMath.DistanceToLine(new float[] { 0, 0, 10, 0 }, 5, 3), 3, 1e-6), "distance to line");
+
         // Every converted building must be fillable with the same area as its outline.
         JavaScriptSerializer js = new JavaScriptSerializer();
         js.MaxJsonLength = int.MaxValue;

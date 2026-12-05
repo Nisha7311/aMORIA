@@ -14,6 +14,14 @@ namespace DuoVerse
         public GeoArea[] areas;
     }
 
+    [Serializable] public class GeoTerrain
+    {
+        public string source, attribution, classification;
+        public float min_x, min_z, spacing, base_elevation_m;
+        public int size;
+        public float[] heights;
+    }
+
     [Serializable] public class GeoBuilding
     {
         public string id, name, kind, height_source;

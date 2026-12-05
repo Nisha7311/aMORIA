@@ -8,15 +8,21 @@ namespace DuoVerse
     /// Geometry is batched in square chunks so off-screen blocks can be culled.</summary>
     public class WorldBuilder : MonoBehaviour
     {
-        public TextAsset data;
+        public TextAsset data, terrainData;
         public Material ground, road, wall, roof, water, landmarkStone;
+        public Material[] wallVariants;
         public float chunkSize = 120f;
 
         public GeoPilot Pilot { get; private set; }
+        public TerrainGrid Terrain { get; private set; }
+
+        const float RoadLift = 0.05f;
 
         public void Build()
         {
             Pilot = JsonUtility.FromJson<GeoPilot>(data.text);
+            GeoTerrain t = JsonUtility.FromJson<GeoTerrain>(terrainData.text);
+            Terrain = new TerrainGrid(t.min_x, t.min_z, t.spacing, t.size, t.heights);
             BuildGround();
             BuildFlatLayers();
             BuildBuildings();
@@ -25,11 +31,26 @@ namespace DuoVerse
 
         void BuildGround()
         {
-            const float s = 900f;
-            MeshBatch b = new MeshBatch();
-            b.Flat(new Vector3(-s, 0, -s), new Vector3(-s, 0, s), new Vector3(s, 0, s));
-            b.Flat(new Vector3(-s, 0, -s), new Vector3(s, 0, s), new Vector3(s, 0, -s));
-            b.Build("Ground", transform, ground, true);
+            const int cells = 40;
+            int count = Terrain.Size - 1;
+            for (int r0 = 0; r0 < count; r0 += cells)
+                for (int c0 = 0; c0 < count; c0 += cells)
+                {
+                    MeshBatch b = new MeshBatch();
+                    for (int r = r0; r < Mathf.Min(r0 + cells, count); r++)
+                        for (int c = c0; c < Mathf.Min(c0 + cells, count); c++)
+                        {
+                            Vector3 sw = Node(c, r), se = Node(c + 1, r), nw = Node(c, r + 1), ne = Node(c + 1, r + 1);
+                            b.Flat(sw, ne, se);
+                            b.Flat(sw, nw, ne);
+                        }
+                    b.Build("Ground " + c0 + "," + r0, transform, ground, true);
+                }
+        }
+
+        Vector3 Node(int c, int r)
+        {
+            return new Vector3(Terrain.MinX + c * Terrain.Spacing, Terrain.At(c, r), Terrain.MinZ + r * Terrain.Spacing);
         }
 
         void BuildFlatLayers()
@@ -38,62 +59,137 @@ namespace DuoVerse
             int layer = 0;
             foreach (GeoRoad r in Pilot.roads)
             {
-                float[] v = RoadRibbon.Vertices(r.p, r.width);
+                float[] line = TerrainGrid.Densify(r.p, 4f);
+                float[] v = RoadRibbon.Vertices(line, r.width);
                 if (v == null) continue;
                 // Tiny per-road offset avoids flicker where roads overlap.
-                float y = 0.02f + (layer++ % 8) * 0.001f;
-                int[] t = RoadRibbon.Triangles(r.p.Length / 2);
+                float lift = RoadLift + (layer++ % 8) * 0.003f;
+                int[] t = RoadRibbon.Triangles(line.Length / 2);
                 for (int i = 0; i < t.Length; i += 3)
-                    roads.Flat(At(v, t[i], y), At(v, t[i + 1], y), At(v, t[i + 2], y));
+                    roads.Flat(OnGround(v, t[i], lift), OnGround(v, t[i + 1], lift), OnGround(v, t[i + 2], lift));
             }
             foreach (GeoArea a in Pilot.areas)
-                if (a.kind == "water") Cap(waters, a.p, 0.01f);
-            roads.Build("Roads", transform, road, false);
+                if (a.kind == "water") Cap(waters, a.p, Terrain.LowestUnder(a.p) + 0.12f);
+            roads.Build("Roads", transform, road, true);
             waters.Build("Water", transform, water, false);
         }
 
         void BuildBuildings()
         {
-            Dictionary<Vector2Int, MeshBatch[]> chunks = new Dictionary<Vector2Int, MeshBatch[]>();
+            int styles = wallVariants != null && wallVariants.Length > 0 ? wallVariants.Length : 1;
+            Dictionary<Vector3Int, MeshBatch[]> chunks = new Dictionary<Vector3Int, MeshBatch[]>();
             foreach (GeoBuilding b in Pilot.buildings)
             {
                 if (b.replaced_by_parts) continue;
-                Vector2Int key = new Vector2Int(Mathf.FloorToInt(b.p[0] / chunkSize), Mathf.FloorToInt(b.p[1] / chunkSize));
+                int style = Mathf.Abs(b.id.GetHashCode() % styles);
+                Vector3Int key = new Vector3Int(Mathf.FloorToInt(b.p[0] / chunkSize), Mathf.FloorToInt(b.p[1] / chunkSize), style);
                 MeshBatch[] pair;
                 if (!chunks.TryGetValue(key, out pair)) chunks[key] = pair = new[] { new MeshBatch(), new MeshBatch() };
-                Walls(pair[0], b.p, 0, b.height);
-                Cap(pair[1], b.p, b.height);
+                float floor = Terrain.LowestUnder(b.p);
+                float top = floor + b.height;
+                Walls(pair[0], b.p, floor - 0.3f, top);
+                Cap(pair[1], b.p, top);
+                // Parapet: artist-added detail, typical of flat-roofed houses.
+                if (b.height < 14f) Walls(pair[0], b.p, top, top + 0.45f, true);
             }
-            foreach (KeyValuePair<Vector2Int, MeshBatch[]> c in chunks)
+            foreach (KeyValuePair<Vector3Int, MeshBatch[]> c in chunks)
             {
-                c.Value[0].Build("Walls " + c.Key, transform, wall, true);
-                c.Value[1].Build("Roofs " + c.Key, transform, roof, false);
+                Material m = wallVariants != null && wallVariants.Length > 0 ? wallVariants[c.Key.z] : wall;
+                c.Value[0].Build("Walls " + c.Key, transform, m, true);
+                c.Value[1].Build("Roofs " + c.Key, transform, roof, true);
             }
         }
 
-        /// <summary>Temple massing from mapped parts. Roof shapes are approximated by a
-        /// cone to the outline's centre; no carving or sculpture is represented.</summary>
+        /// <summary>Temple massing from mapped parts. Roof curves are approximated and no
+        /// carving or sculpture is represented.</summary>
         void BuildLandmarkParts()
         {
+            if (Pilot.parts == null || Pilot.parts.Length == 0) return;
+            GeoPart tallest = Pilot.parts[0];
+            foreach (GeoPart p in Pilot.parts) if (p.height > tallest.height) tallest = p;
+            Vector2 tower = Centre(tallest.p);
+            float floor = Terrain.Sample(tower.x, tower.y);
+
             MeshBatch stone = new MeshBatch();
             foreach (GeoPart part in Pilot.parts)
             {
-                float eaves = part.height - part.roof_height;
-                Walls(stone, part.p, part.min_height, eaves);
-                if (part.roof_height <= 0.01f) { Cap(stone, part.p, part.height); continue; }
-                float[] p = Oriented(part.p);
-                int n = p.Length / 2;
-                Vector3 apex = Vector3.zero;
-                for (int i = 0; i < n; i++) apex += new Vector3(p[i * 2], 0, p[i * 2 + 1]);
-                apex /= n;
-                apex.y = part.height;
+                float eaves = floor + part.height - part.roof_height;
+                Walls(stone, part.p, floor + part.min_height - (part.min_height <= 0 ? 0.5f : 0f), eaves);
+                if (part.roof_height <= 0.01f) { Cap(stone, part.p, floor + part.height); continue; }
+                if (part.roof_shape == "skillion") Skillion(stone, part.p, eaves, part.roof_height, tower);
+                else Dome(stone, part.p, eaves, part.roof_height);
+            }
+            stone.Build("Brihadeeswarar massing (approximate)", transform, landmarkStone, true);
+        }
+
+        /// <summary>One sloping face, rising toward the main tower.</summary>
+        static void Skillion(MeshBatch batch, float[] outline, float eaves, float rise, Vector2 toward)
+        {
+            float[] p = Oriented(PolygonMath.Clean(outline));
+            int n = p.Length / 2;
+            Vector2 dir = (toward - Centre(p)).normalized;
+            float min = float.MaxValue, max = float.MinValue;
+            for (int i = 0; i < n; i++)
+            {
+                float d = Vector2.Dot(new Vector2(p[i * 2], p[i * 2 + 1]), dir);
+                min = Mathf.Min(min, d); max = Mathf.Max(max, d);
+            }
+            Vector3[] top = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                float d = Vector2.Dot(new Vector2(p[i * 2], p[i * 2 + 1]), dir);
+                top[i] = At(p, i, eaves + rise * (max - min < 0.01f ? 1f : (d - min) / (max - min)));
+            }
+            int[] t = PolygonMath.Triangulate(p);
+            if (t != null)
+                for (int i = 0; i < t.Length; i += 3) batch.Flat(top[t[i]], top[t[i + 2]], top[t[i + 1]]);
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                Vector3 a = At(p, i, eaves), b = At(p, j, eaves);
+                batch.Flat(a, top[i], top[j]);
+                batch.Flat(a, top[j], b);
+            }
+        }
+
+        static void Dome(MeshBatch batch, float[] outline, float eaves, float rise)
+        {
+            float[] p = Oriented(PolygonMath.Clean(outline));
+            int n = p.Length / 2;
+            Vector2 c = Centre(p);
+            const int rings = 6;
+            for (int k = 0; k < rings; k++)
+            {
+                float a0 = k * Mathf.PI / 2 / rings, a1 = (k + 1) * Mathf.PI / 2 / rings;
                 for (int i = 0; i < n; i++)
                 {
                     int j = (i + 1) % n;
-                    stone.Flat(At(p, i, eaves), apex, At(p, j, eaves));
+                    Vector3 a = Shrunk(p, i, c, Mathf.Cos(a0), eaves + rise * Mathf.Sin(a0));
+                    Vector3 b = Shrunk(p, j, c, Mathf.Cos(a0), eaves + rise * Mathf.Sin(a0));
+                    Vector3 d = Shrunk(p, i, c, Mathf.Cos(a1), eaves + rise * Mathf.Sin(a1));
+                    Vector3 e = Shrunk(p, j, c, Mathf.Cos(a1), eaves + rise * Mathf.Sin(a1));
+                    batch.Flat(a, d, e);
+                    batch.Flat(a, e, b);
                 }
             }
-            stone.Build("Brihadeeswarar massing (approximate)", transform, landmarkStone, true);
+        }
+
+        static Vector3 Shrunk(float[] p, int i, Vector2 c, float scale, float y)
+        {
+            return new Vector3(c.x + (p[i * 2] - c.x) * scale, y, c.y + (p[i * 2 + 1] - c.y) * scale);
+        }
+
+        static Vector2 Centre(float[] outline)
+        {
+            float[] p = PolygonMath.Clean(outline);
+            Vector2 sum = Vector2.zero;
+            for (int i = 0; i < p.Length; i += 2) sum += new Vector2(p[i], p[i + 1]);
+            return sum / (p.Length / 2);
+        }
+
+        Vector3 OnGround(float[] v, int i, float lift)
+        {
+            return new Vector3(v[i * 2], Terrain.Sample(v[i * 2], v[i * 2 + 1]) + lift, v[i * 2 + 1]);
         }
 
         static Vector3 At(float[] v, int i, float y) { return new Vector3(v[i * 2], y, v[i * 2 + 1]); }
@@ -108,7 +204,7 @@ namespace DuoVerse
             return r;
         }
 
-        static void Walls(MeshBatch batch, float[] outline, float bottom, float top)
+        static void Walls(MeshBatch batch, float[] outline, float bottom, float top, bool bothSides = false)
         {
             if (top - bottom <= 0.01f) return;
             float[] p = Oriented(outline);
@@ -124,6 +220,11 @@ namespace DuoVerse
                 // Outward faces for a counter-clockwise outline.
                 batch.Triangle(a, d, c, ua, ud, uc);
                 batch.Triangle(a, c, b, ua, uc, ub);
+                if (bothSides)
+                {
+                    batch.Triangle(a, c, d, ua, uc, ud);
+                    batch.Triangle(a, b, c, ua, ub, uc);
+                }
                 run += len;
             }
         }

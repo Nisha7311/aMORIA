@@ -25,7 +25,7 @@ namespace DuoVerse
             rider.transform.SetParent(seat, false);
             rider.transform.localPosition = Vector3.zero;
             rider.transform.localRotation = Quaternion.identity;
-            if (rider.animator != null) rider.animator.SetBool("Riding", true);
+            rider.SetRiding(true);
             bike.Ridden = true;
             view.target = bike.transform;
         }
@@ -41,7 +41,7 @@ namespace DuoVerse
             rider.transform.rotation = Quaternion.Euler(0, bike.transform.eulerAngles.y, 0);
             rider.GetComponent<CharacterController>().enabled = true;
             rider.enabled = true;
-            if (rider.animator != null) rider.animator.SetBool("Riding", false);
+            rider.SetRiding(false);
             view.target = rider.transform;
         }
 

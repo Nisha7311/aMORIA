@@ -92,6 +92,33 @@ namespace DuoVerse.Core
             return tris.ToArray();
         }
 
+        public static bool Contains(float[] p, float x, float z)
+        {
+            bool inside = false;
+            int n = p.Length / 2;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                float xi = p[i * 2], zi = p[i * 2 + 1], xj = p[j * 2], zj = p[j * 2 + 1];
+                if ((zi > z) != (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) inside = !inside;
+            }
+            return inside;
+        }
+
+        /// <summary>Shortest distance from a point to an open line.</summary>
+        public static double DistanceToLine(float[] line, float x, float z)
+        {
+            double best = double.MaxValue;
+            for (int i = 0; i + 3 < line.Length; i += 2)
+            {
+                double ax = line[i], az = line[i + 1], dx = line[i + 2] - ax, dz = line[i + 3] - az;
+                double len = dx * dx + dz * dz;
+                double t = len < 1e-9 ? 0 : Math.Max(0, Math.Min(1, ((x - ax) * dx + (z - az) * dz) / len));
+                double ex = ax + dx * t - x, ez = az + dz * t - z;
+                best = Math.Min(best, Math.Sqrt(ex * ex + ez * ez));
+            }
+            return best;
+        }
+
         public static double TriangleAreaSum(float[] p, int[] t)
         {
             double s = 0;

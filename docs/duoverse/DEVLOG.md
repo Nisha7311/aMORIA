@@ -1,0 +1,49 @@
+# DuoVerse development log
+
+## 2026-12-06: personal laptop
+
+The owner states this is a personal laptop and authorised full development here. This
+supersedes the office-laptop pause in BUILD_ENVIRONMENT.md and STATUS.md.
+
+### Hardware
+
+| Item | Found | Effect |
+|---|---|---|
+| Model | HP Laptop 15-db1xxx | |
+| CPU | Ryzen 3 3300U, 4 threads | IL2CPP builds will be slow |
+| RAM | 2 x 4 GB (5.9 GB usable) | Below comfortable for Unity. 2 x 8 GB is recommended |
+| GPU | Vega 6 integrated | Editor play mode only at modest quality |
+| Disks | 256 GB SSD (C:, 95 GB free at start), 1 TB HDD (D:) | Unity and project on C:; data and backups on D: |
+
+### Installed (licence terms accepted with the owner's approval)
+
+Git 2.56.1, Git LFS, Microsoft OpenJDK 17.0.21, Unity Hub 4.0.2, Unity CLI 1.3.0.
+Unity 6000.3.30f1 with Android modules: install started, not yet confirmed.
+Ollama was closed to free memory, with the owner's approval.
+
+### Protection
+
+- Work branch `duoverse/pilot-build`, created from `feature/sounds`.
+- Git bundle, signing key and `local.properties` copied to `D:\DuoVerse\backups`
+  (same laptop: an off-laptop copy is still needed).
+
+### Written, not yet compiled by Unity
+
+Elevation converter (`tools/elevation.py`), terrain-following world, temple roof
+shapes, scattered palms, jointed character with procedural animation, crouch,
+motorcycle model with steering, wheels and lights, synthesised engine and ambience.
+All models and sounds are made in code: developer art, **not** the realistic final art.
+
+### Verified
+
+Geometry tests: 24 of 24 passed.
+
+### Open
+
+| Item | Needs |
+|---|---|
+| Compile and build the APK | Unity install finished; owner signs in to Unity |
+| `thanjavur_terrain.json` | Copernicus tile download, then `elevation.py` |
+| Amoria 0.7.0 build and tests | Android SDK from the Unity install |
+| Phone tests | An APK; both phones with USB debugging |
+| Realistic character, vehicles, temple | Licensed or commissioned models |
