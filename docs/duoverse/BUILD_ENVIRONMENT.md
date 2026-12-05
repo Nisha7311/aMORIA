@@ -67,3 +67,15 @@ supersedes "Unity: install on this PC" and "What Phase 1 needs from you", item 1
 build signed with the **existing** key so phones can upgrade without losing data.
 Whether Build Automation can produce that export is unconfirmed. Do not upload the
 existing signing key anywhere without a separate, explicit decision.
+
+## Decision (2026-12-05): DuoVerse paused
+
+Asked whether the employer allows uploading this personal game project from the laptop
+to the owner's own cloud accounts, the owner answered "No or unsure". Nothing is to be
+uploaded and no cloud build is to be set up from this laptop.
+
+Resume when either:
+- a personal computer is available for Unity, or
+- the employer has clearly given permission.
+
+Phase 1 has not started. No game code or game APK exists.
