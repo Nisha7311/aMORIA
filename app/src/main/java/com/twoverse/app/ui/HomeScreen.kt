@@ -68,6 +68,7 @@ fun HomeScreen(space: Space) {
         Text("${space.myName} ♡ ${space.partnerName}", color = Cream, fontSize = 15.sp)
     }
     Banner(R.drawable.art_couple, 310f / 125f)
+    GamesCard(space)
 
     val unread = Chat.unread(items, space.state.coupleId, space.mySlot)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

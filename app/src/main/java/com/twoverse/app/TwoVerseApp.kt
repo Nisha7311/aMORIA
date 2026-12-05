@@ -13,6 +13,7 @@ import com.twoverse.app.call.CallManager
 import com.twoverse.app.call.CallReport
 import com.twoverse.app.call.Phase
 import com.twoverse.app.call.Relay
+import com.twoverse.app.domain.GameLink
 import com.twoverse.app.domain.Ice
 import com.twoverse.app.domain.Calls
 import com.twoverse.app.domain.file
@@ -118,8 +119,14 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         )
     }
 
+    private fun processName(): String? =
+        if (Build.VERSION.SDK_INT >= 28) getProcessName()
+        else runCatching { File("/proc/self/cmdline").readText().trim('\u0000', ' ', '\n') }.getOrNull()
+
     override fun onCreate() {
         super.onCreate()
+        // The game has its own process and starts none of Amoria's services there.
+        if (GameLink.isGameProcess(processName())) return
         Look.assets = assets
         Look.bind(appearance.prefs.value, filesDir)
         registerActivityLifecycleCallbacks(visibility)

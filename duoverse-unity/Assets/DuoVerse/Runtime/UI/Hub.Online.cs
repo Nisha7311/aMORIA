@@ -29,6 +29,13 @@ namespace DuoVerse
                 return;
             }
             Line(w, "Two phones, one private room, over the internet. Share the code only with your partner.", 50, 96, 1600, 28, Ui.Faint);
+            if (room == null && AmoriaBridge.FromAmoria && AmoriaBridge.Room != null)
+            {
+                Ui.Button(w, "PLAY WITH " + C.Partner.name.ToUpperInvariant(), 50, 180, 760, 140, Ui.Pink,
+                    () => { Online.Open(AmoriaBridge.Room, AmoriaBridge.Hosts); Open("Multiplayer"); }, 44);
+                Line(w, "Your shared room from Amoria. Both of you tap this; no code is needed.", 50, 350, 1500, 30, Ui.Faint);
+                return;
+            }
             if (room == null)
             {
                 Ui.Button(w, "CREATE PRIVATE ROOM", 50, 180, 700, 120, Ui.Pink, () => { Online.Open(Realtime.NewCode(), true); Open("Multiplayer"); }, 42);
@@ -43,7 +50,7 @@ namespace DuoVerse
                 return;
             }
             Line(w, "ROOM CODE", 50, 165, 400, 30, Ui.Faint);
-            Ui.Glow(Ui.Label(w, room.Code, 50, 200, 700, 130, 112, Color.white), Ui.Pink, 4);
+            Ui.Glow(Ui.Label(w, AmoriaBridge.FromAmoria && room.Code == AmoriaBridge.Room ? "SHARED" : room.Code, 50, 200, 700, 130, 112, Color.white), Ui.Pink, 4);
             Line(w, !room.Connected ? "Connecting..." : room.Partner == null ? "Connected. Waiting for your partner..." : "Partner connected", 50, 350, 900, 38,
                 room.Partner != null ? Ui.Green : Ui.Cyan);
             if (!room.Connected && room.Problem != null) Line(w, room.Problem, 50, 405, 1600, 22, Ui.Red);

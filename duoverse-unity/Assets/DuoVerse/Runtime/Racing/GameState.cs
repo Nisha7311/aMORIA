@@ -37,6 +37,7 @@ namespace DuoVerse
                     SaveData data = Read(File_) ?? Read(File_ + ".bak");
                     if (data == null && File.Exists(File_)) File.Copy(File_, File_ + ".unreadable", true);
                     career = new Career(data, DateTime.Now);
+                    AmoriaBridge.Apply(career);
                     Apply();
                 }
                 return career;

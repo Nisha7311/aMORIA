@@ -1,6 +1,6 @@
 # DuoVerse inside Amoria: architecture and plan (2026-12-06)
 
-Status: **plan only. Nothing in Amoria has been changed.**
+Status (2026-12-06): **steps 1 to 5 done in Amoria 0.8.0 on branch `duoverse/integration`;`r`nbuilt and unit-tested, not yet tested on a phone. Steps 6 and 8 remain.**
 
 ## What was inspected
 

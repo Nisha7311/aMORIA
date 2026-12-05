@@ -62,7 +62,7 @@ namespace DuoVerse
         {
             if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
             WatchRoom();
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (current != "Home") Open("Home"); else { GameState.Save(); Application.Quit(); } }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (current != "Home") Open("Home"); else AmoriaBridge.Exit(); }
         }
 
         void OnApplicationPause(bool paused) { if (paused) GameState.Save(); }
@@ -202,6 +202,14 @@ namespace DuoVerse
             Title(logo, "ULTIMATE", 8, 54, Ui.Cyan);
             Title(logo, "RACING", 50, 108, Ui.Pink);
             Title(logo, "UNIVERSE", 140, 50, Ui.Cyan);
+
+            if (AmoriaBridge.FromAmoria)
+            {
+                RectTransform back = Ui.Rect(screen, "Back to Amoria", 262, 345, 280, 70, 0, 1);
+                Ui.Panel(back, Ui.Gold, Ui.Navy, 16, 12);
+                Ui.Text(back, "\u00ab  AMORIA", 34, Color.white, TextAnchor.MiddleCenter, true);
+                Ui.Press(back, AmoriaBridge.Exit);
+            }
 
             RectTransform banner = Ui.Rect(screen, "Couple event", 1515, 132, 460, 134, 1, 1);
             Ui.Panel(banner, Ui.Pink, new Color(0.18f, 0.03f, 0.25f, 0.9f), 18, 16);

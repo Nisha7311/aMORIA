@@ -58,6 +58,22 @@ namespace DuoVerse.EditorTools
             return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(body)).Contains("\"role\":\"anon\"");
         }
 
+        /// <summary>A release build whose Gradle project (with the compiled game) is then
+        /// packaged as a library for Amoria.</summary>
+        public static void Embedded()
+        {
+            Prepare();
+            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = PilotSceneBuilder.AllScenes,
+                locationPathName = "Builds/embedded.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new Exception("Build failed: " + report.summary.result);
+        }
+
         public static void ShotsThenApk()
         {
             Screenshots.Capture();

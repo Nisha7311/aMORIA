@@ -104,6 +104,24 @@ Owner reported on 2026-12-06 that the two-player room connects (APK version take
 the latest sent, 0.5.0; not stated). Online race start, partner movement, results,
 reconnection, frame rate and heat: not yet reported.
 
+### Amoria 0.8.0 with DuoVerse (03:24, branch duoverse/integration)
+
+Baseline first: Amoria 0.7.0 built unchanged for the first time; 111 of 111 tests
+passed. The baseline APK had been signed with the wrong debug key (Unity had created
+`%USERPROFILE%\.android\debug.keystore`); it was re-signed with the original key.
+For Amoria builds set `ANDROID_USER_HOME` to a folder holding the original key.
+
+Integrated: the game is packaged as `app/libs/unityLibrary-release.aar` (not in Git;
+rebuild with the Unity method `BuildAndroid.Embedded`, then
+`duoverse-unity/tools/package-game.ps1`). Games card on Home; game in process
+`:game`; names, pair slot and a shared room code derived from the couple id are passed
+as intent extras; no credential is passed. compileSdk 36, 64-bit only while the game
+is included. APK 58,024,799 bytes, one launcher icon, original key (22:6A:FF:ED...),
+113 of 113 tests passed. **Not yet installed or run on a phone.**
+
+Still open: backend ticket check of identity (the room is a public channel named by a
+code), server-side game data, release signing and minification.
+
 ### Open
 
 | Item | Needs |

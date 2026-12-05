@@ -18,16 +18,20 @@ fun config(name: String): String {
     return "\"" + value.trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }
 
+// The DuoVerse game, exported from Unity and packaged as a library by
+// duoverse-unity/tools/package-game.ps1. Without it Amoria still builds, minus the game.
+val gameLibrary = file("libs/unityLibrary-release.aar")
+
 android {
     namespace = "com.twoverse.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.twoverse.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "0.7.0"
+        versionCode = 12
+        versionName = "0.8.0"
         buildConfigField("String", "SUPABASE_URL", config("SUPABASE_URL"))
         buildConfigField("String", "SUPABASE_ANON_KEY", config("SUPABASE_ANON_KEY"))
         // Optional: instant push (Firebase) and a call relay (TURN). See docs/SETUP.md.
@@ -36,12 +40,21 @@ android {
             "TURN_URL", "TURN_USERNAME", "TURN_PASSWORD",
         ).forEach { buildConfigField("String", it, config(it)) }
         // Phones only; leaving out emulator architectures keeps the calling library small.
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // The game is 64-bit only, so a build that contains it is too.
+        ndk { abiFilters += if (gameLibrary.exists()) listOf("arm64-v8a") else listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // Unity loads its engine libraries from files.
+            useLegacyPackaging = gameLibrary.exists()
+            pickFirsts += "**/libc++_shared.so"
         }
     }
 
@@ -58,6 +71,14 @@ android {
 }
 
 dependencies {
+    if (gameLibrary.exists()) {
+        implementation(files(gameLibrary))
+        // What the exported game library itself depends on.
+        implementation("androidx.appcompat:appcompat:1.6.1")
+        implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+        implementation("androidx.games:games-activity:4.4.0")
+        implementation("androidx.games:games-frame-pacing:2.1.2")
+    }
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
