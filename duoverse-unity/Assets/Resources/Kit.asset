@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3764e5cc2b40d6847b444fba5c8e21b6, type: 3}
+  m_Name: Kit
+  m_EditorClassIdentifier: DuoVerse.Runtime::DuoVerse.Kit
+  lit: {fileID: 2100000, guid: 132f3b3b247d4ee47a48eae911d2e87b, type: 2}
+  glow: {fileID: 2100000, guid: f4a373671775743409dda867b45667dc, type: 2}
+  glass: {fileID: 2100000, guid: 26a72a268625b934ea4860138bd2edc5, type: 2}
+  road: {fileID: 2100000, guid: 382ad077ad804e84cb6e7e97016f2665, type: 2}
+  ground: {fileID: 2100000, guid: 2f9040992fe9a4a4bb91f26a13798e19, type: 2}
+  concrete: {fileID: 2100000, guid: a974583b251464d4ea3f453aa4adfffb, type: 2}
+  grass: {fileID: 2100000, guid: 0ef30b9436f59c94280b7159a669fa37, type: 2}
+  stone: {fileID: 2100000, guid: fda4cf2175279c641bb0adfa29dd897e, type: 2}
+  plaster: {fileID: 2100000, guid: 4cf2a3ac6ee5ade438afb96bec5eca04, type: 2}
+  sky: {fileID: 2100000, guid: bc59e1878fae32c409823e4a55118cf4, type: 2}
+  font: {fileID: 12800000, guid: 33b3c1c3d76d2c345845abe778a58298, type: 3}
+  icons: {fileID: 12800000, guid: 9ab7f507fe3987940b691e2591e6fc24, type: 3}

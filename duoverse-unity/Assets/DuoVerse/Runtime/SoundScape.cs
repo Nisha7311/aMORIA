@@ -2,56 +2,19 @@ using UnityEngine;
 
 namespace DuoVerse
 {
-    /// <summary>Engine and outdoor ambience synthesised in code, so no recordings need a
+    /// <summary>Outdoor ambience synthesised in code, so no recordings need a
     /// licence. These are placeholders for recorded regional audio.</summary>
     public class SoundScape : MonoBehaviour
     {
-        public MotorcycleController motorcycle;
-
         const int Rate = 22050;
-        AudioSource engine, air;
 
         void Start()
         {
-            engine = motorcycle.gameObject.AddComponent<AudioSource>();
-            engine.clip = Engine();
-            engine.loop = true;
-            engine.spatialBlend = 0.7f;
-            engine.volume = 0;
-            engine.Play();
-
-            air = gameObject.AddComponent<AudioSource>();
+            AudioSource air = gameObject.AddComponent<AudioSource>();
             air.clip = Ambience();
             air.loop = true;
             air.volume = 0.35f;
             air.Play();
-        }
-
-        void Update()
-        {
-            float speed = motorcycle.GetComponent<Rigidbody>().linearVelocity.magnitude;
-            float throttle = motorcycle.Ridden ? Mathf.Abs(PlayerInput.Stick.y) : 0;
-            engine.volume = Mathf.MoveTowards(engine.volume, motorcycle.Ridden ? 0.35f + 0.3f * throttle : 0, Time.deltaTime * 2);
-            // Four simple gears: pitch climbs within each and drops at the change.
-            float gear = Mathf.Min(Mathf.Floor(speed / 6f), 3);
-            float within = Mathf.Clamp01((speed - gear * 6f) / 6f);
-            engine.pitch = Mathf.Lerp(engine.pitch, 0.8f + within * 0.9f + gear * 0.12f + throttle * 0.15f, Time.deltaTime * 8);
-        }
-
-        static AudioClip Engine()
-        {
-            float[] d = new float[Rate];
-            var random = new System.Random(7);
-            float smooth = 0;
-            for (int i = 0; i < d.Length; i++)
-            {
-                float t = (float)i / Rate;
-                float fire = Mathf.Repeat(t * 28f, 1f);
-                float thump = Mathf.Exp(-fire * 7f);
-                smooth += ((float)random.NextDouble() * 2 - 1 - smooth) * 0.25f;
-                d[i] = thump * (0.45f * Mathf.Sin(2 * Mathf.PI * 84f * t) + 0.7f * smooth) + 0.1f * Mathf.Sin(2 * Mathf.PI * 56f * t);
-            }
-            return Clip("Engine", d);
         }
 
         static AudioClip Ambience()

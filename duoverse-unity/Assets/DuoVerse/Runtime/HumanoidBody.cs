@@ -7,6 +7,7 @@ namespace DuoVerse
     public class HumanoidBody : MonoBehaviour
     {
         public Material skin, hair, shirt, veshti, border, footwear;
+        public bool wrapped = true;
 
         [HideInInspector] public float speed;
         [HideInInspector] public bool grounded = true, riding, crouching;
@@ -26,6 +27,7 @@ namespace DuoVerse
             ProcMesh.Part("Waist", hips, ProcMesh.Tube(0.16f, 0.14f, -0.12f, 0.08f, 0.72f), veshti, Vector3.zero);
             drape = ProcMesh.Part("Drape", hips, ProcMesh.Tube(0.14f, 0.162f, -0.8f, 0f, 0.74f), veshti, Vector3.zero);
             ProcMesh.Part("Drape border", drape, ProcMesh.Tube(0.144f, 0.145f, -0.8f, -0.74f, 0.75f), border, Vector3.zero);
+            drape.gameObject.SetActive(wrapped);
             ProcMesh.Part("Waist band", hips, ProcMesh.Tube(0.145f, 0.143f, 0.06f, 0.1f, 0.74f), border, Vector3.zero);
 
             spine = ProcMesh.Joint("Spine", hips, new Vector3(0, 0.08f, 0));
@@ -88,7 +90,7 @@ namespace DuoVerse
             float lean = 3f * moving + 10f * running + 28f * blendCrouch;
             // The wrapped cloth stretches fore and aft with the stride; seated or crouched,
             // only the cloth on each leg is shown.
-            drape.gameObject.SetActive(blendRide < 0.1f && blendCrouch < 0.1f && blendAir < 0.3f);
+            drape.gameObject.SetActive(wrapped && blendRide < 0.1f && blendCrouch < 0.1f && blendAir < 0.3f);
             drape.localScale = new Vector3(1f, 1f, 1f + Mathf.Abs(Mathf.Sin(phase)) * Mathf.Lerp(0.9f, 1.8f, running) * moving);
 
             spine.localRotation = Quaternion.Euler(Mathf.Lerp(lean + breathe * 0.7f, 22f, blendRide), Mathf.Sin(phase) * 4f * moving * (1 - blendRide), 0);

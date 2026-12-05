@@ -13,6 +13,7 @@ namespace DuoVerse
         public int dayOfYear = 15;
         [Range(0, 24)] public float hour = 9.5f;
         public float realSecondsPerGameHour = 150f;
+        public float brighten = 1f;
         public Color noon = new Color(1f, 0.95f, 0.86f), horizon = new Color(1f, 0.52f, 0.25f);
 
         Material live;
@@ -45,8 +46,9 @@ namespace DuoVerse
             Color zenith = Color.Lerp(new Color(0.07f, 0.09f, 0.17f), new Color(0.56f, 0.68f, 0.88f), day);
             Color haze = Color.Lerp(new Color(0.06f, 0.07f, 0.12f), Color.Lerp(new Color(0.88f, 0.6f, 0.45f), new Color(0.73f, 0.79f, 0.84f), high), day);
             Color earth = Color.Lerp(new Color(0.04f, 0.04f, 0.05f), new Color(0.34f, 0.28f, 0.21f), day);
+            zenith *= brighten; earth *= brighten;
             RenderSettings.ambientSkyColor = zenith;
-            RenderSettings.ambientEquatorColor = Color.Lerp(haze, zenith, 0.4f) * 0.85f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(haze, zenith, 0.4f) * 0.85f * brighten;
             RenderSettings.ambientGroundColor = earth;
             RenderSettings.fogColor = haze;
             Material m = live != null ? live : sky;

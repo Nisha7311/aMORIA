@@ -9,14 +9,14 @@ using UnityEngine.SceneManagement;
 namespace DuoVerse.EditorTools
 {
     /// <summary>Creates the pilot scene from code, so no scene file is hand-written.</summary>
-    public static class PilotSceneBuilder
+    public static partial class PilotSceneBuilder
     {
         public const string ScenePath = "Assets/DuoVerse/Generated/ThanjavurPilot.unity";
         const string Folder = "Assets/DuoVerse/Generated";
         const string Textures = "Assets/DuoVerse/Art/Textures/";
 
         [MenuItem("DuoVerse/Create pilot scene")]
-        public static void Create()
+        public static void CreateWorld()
         {
             Directory.CreateDirectory(Folder);
             AssetDatabase.Refresh();
@@ -98,37 +98,19 @@ namespace DuoVerse.EditorTools
             walker.cameraTransform = cam.transform;
             walker.look = look;
 
-            GameObject bikeObject = new GameObject("Motorcycle");
-            PhysicsMaterial slick = Slick();
-            Wheel(bikeObject, 0.64f, slick);
-            Wheel(bikeObject, -0.64f, slick);
-            BoxCollider box = bikeObject.AddComponent<BoxCollider>();
-            box.center = new Vector3(0, 0.75f, 0); box.size = new Vector3(0.45f, 0.6f, 1.8f);
-            box.sharedMaterial = slick;
-            MotorcycleController bike = bikeObject.AddComponent<MotorcycleController>();
-            bikeObject.GetComponent<Rigidbody>().mass = 180f;
-            MotorcycleModel model = bikeObject.AddComponent<MotorcycleModel>();
-            model.paint = Mat("Bike paint", new Color(0.55f, 0.04f, 0.05f), 0.82f, 0.45f);
-            model.rubber = Mat("Rubber", new Color(0.025f, 0.025f, 0.028f), 0.15f);
-            model.metal = Mat("Metal", new Color(0.62f, 0.63f, 0.65f), 0.7f, 0.92f);
-            model.seatCover = Mat("Seat cover", new Color(0.05f, 0.035f, 0.03f), 0.3f);
-            model.lamp = Mat("Lamp", new Color(0.92f, 0.92f, 0.86f), 0.9f);
-            model.tailLamp = Glow("Brake glow", new Color(1f, 0.04f, 0.02f), 3f);
-            Transform seat = new GameObject("Seat").transform;
-            seat.SetParent(bikeObject.transform, false);
-            seat.localPosition = new Vector3(0, 0.72f, -0.24f);
-
             orbit.target = person.transform;
             GameObject systems = new GameObject("Systems");
             PilotBootstrap boot = systems.AddComponent<PilotBootstrap>();
-            boot.world = world; boot.vegetation = trees; boot.character = person.transform; boot.motorcycle = bikeObject.transform;
             RideInteraction ride = systems.AddComponent<RideInteraction>();
-            ride.rider = walker; ride.bike = bike; ride.view = orbit; ride.seat = seat;
-            systems.AddComponent<SoundScape>().motorcycle = bike;
-            new GameObject("Touch controls").AddComponent<TouchControls>();
-
+            ride.rider = walker; ride.view = orbit;
+            boot.world = world; boot.vegetation = trees; boot.character = person.transform; boot.ride = ride;
+            systems.AddComponent<SoundScape>();
+            var pads = new GameObject("Touch controls");
+            pads.SetActive(false);
+            TouchControls touch = pads.AddComponent<TouchControls>();
+            touch.ride = ride; ride.controls = touch;
+            pads.SetActive(true);
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
         }
 
@@ -137,25 +119,6 @@ namespace DuoVerse.EditorTools
             TextAsset t = AssetDatabase.LoadAssetAtPath<TextAsset>(path);
             if (t == null) throw new FileNotFoundException("Pilot map data is missing: " + path);
             return t;
-        }
-
-        static void Wheel(GameObject bike, float z, PhysicsMaterial material)
-        {
-            SphereCollider c = bike.AddComponent<SphereCollider>();
-            c.center = new Vector3(0, 0.31f, z);
-            c.radius = 0.31f;
-            c.sharedMaterial = material;
-        }
-
-        /// <summary>The controller sets velocity itself, so the colliders must not drag.</summary>
-        static PhysicsMaterial Slick()
-        {
-            string path = Folder + "/Slick.physicMaterial";
-            PhysicsMaterial m = AssetDatabase.LoadAssetAtPath<PhysicsMaterial>(path);
-            if (m != null) return m;
-            m = new PhysicsMaterial("Slick") { dynamicFriction = 0, staticFriction = 0, frictionCombine = PhysicsMaterialCombine.Minimum };
-            AssetDatabase.CreateAsset(m, path);
-            return m;
         }
 
         static void SetUpPipeline()
@@ -188,8 +151,9 @@ namespace DuoVerse.EditorTools
         static void Grade()
         {
             string path = Folder + "/Grade.asset";
-            AssetDatabase.DeleteAsset(path);
-            VolumeProfile profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (profile != null) { Place(profile); return; }
+            profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
             Effect<Tonemapping>(profile).mode.Override(TonemappingMode.ACES);
             Bloom bloom = Effect<Bloom>(profile);
@@ -199,6 +163,11 @@ namespace DuoVerse.EditorTools
             Vignette edge = Effect<Vignette>(profile);
             edge.intensity.Override(0.2f); edge.smoothness.Override(0.5f);
             EditorUtility.SetDirty(profile);
+            Place(profile);
+        }
+
+        static void Place(VolumeProfile profile)
+        {
             Volume volume = new GameObject("Grade").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;

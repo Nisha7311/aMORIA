@@ -1,88 +1,83 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace DuoVerse
 {
-    /// <summary>Creates the on-screen stick, look area and buttons at run time.
-    /// Needs Active Input Handling to include the old Input Manager.</summary>
+    /// <summary>Open-world controls: a stick and look area on foot, driving pads in a
+    /// vehicle.</summary>
     public class TouchControls : MonoBehaviour
     {
+        public RideInteraction ride;
+
+        GameObject foot, drive;
+
         void Awake()
         {
-            Canvas canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            CanvasScaler scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.matchWidthOrHeight = 1f;
-            gameObject.AddComponent<GraphicRaycaster>();
-            if (FindFirstObjectByType<EventSystem>() == null)
-                new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            Ui.CreateCanvas(gameObject);
+            foot = Group("On foot");
+            drive = Group("Driving");
 
-            RectTransform look = Area("Look", new Vector2(0.5f, 0), Vector2.one, new Color(0, 0, 0, 0));
+            RectTransform look = Ui.Fill(foot.transform, "Look", new Color(0, 0, 0, 0), true);
+            look.anchorMin = new Vector2(0.5f, 0);
             look.gameObject.AddComponent<LookPad>();
-            RectTransform pad = Box("Stick", Vector2.zero, new Vector2(260, 260), 360, new Color(1, 1, 1, 0.15f));
-            RectTransform knob = Box("Knob", new Vector2(0.5f, 0.5f), Vector2.zero, 130, new Color(1, 1, 1, 0.45f));
-            knob.SetParent(pad, false);
-            knob.GetComponent<Image>().raycastTarget = false;
+            RectTransform pad = Ui.Rect(foot.transform, "Stick", 70, 735, 320, 320, 0, 0);
+            Ui.Panel(pad, Ui.Cyan, new Color(0.05f, 0.1f, 0.25f, 0.45f), 0, 14);
+            pad.GetComponent<Image>().raycastTarget = true;
+            RectTransform knob = Ui.Child(pad, "Knob", 0, 0, 130, 130);
+            knob.anchorMin = knob.anchorMax = knob.pivot = new Vector2(0.5f, 0.5f);
+            knob.anchoredPosition = Vector2.zero;
+            Ui.Solid(knob, new Color(0.4f, 0.85f, 1f, 0.6f));
+            // The stick measures from the centre of its own rectangle.
             pad.gameObject.AddComponent<Stick>().knob = knob;
+            Tap(foot.transform, "USE", 1765, 660, Ui.Pink, PlayerInput.PressUse);
+            Tap(foot.transform, "JUMP", 1765, 885, Ui.Cyan, PlayerInput.PressJump);
+            Tap(foot.transform, "CROUCH", 1530, 885, Ui.Purple, PlayerInput.PressCrouch);
 
-            Button("USE", new Vector2(-190, 420)).onDown = PlayerInput.PressUse;
-            Button("JUMP", new Vector2(-190, 200)).onDown = PlayerInput.PressJump;
-            Button("CROUCH", new Vector2(-420, 420)).onDown = PlayerInput.PressCrouch;
-            RectTransform clock = Box("TIME", Vector2.one, new Vector2(-130, -110), 150, new Color(0, 0, 0, 0.3f));
-            Label(clock, "TIME", 32);
-            clock.gameObject.AddComponent<HoldButton>().onDown = PlayerInput.PressTime;
-            HoldButton brake = Button("BRAKE", new Vector2(-420, 200));
-            brake.onDown = () => PlayerInput.Brake = true;
-            brake.onUp = () => PlayerInput.Brake = false;
+            DriveControls.Reset();
+            DriveControls.Wheel(drive.transform);
+            Small(drive.transform, "EXIT", 1480, PlayerInput.PressUse);
+            Small(drive.transform, "CAM", 1320, () => ride.NextCamera());
+            Small(transform, "HOME", 1810, () => ride.Leave());
+            Small(transform, "TIME", 1650, PlayerInput.PressTime);
 
-            Text credit = Label(transform, "Map data © OpenStreetMap contributors (ODbL)  |  Elevation: Copernicus DEM", 22);
-            RectTransform rt = credit.rectTransform;
-            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-            rt.sizeDelta = new Vector2(1100, 40);
-            rt.anchoredPosition = new Vector2(0, 24);
+            Text credit = Ui.Text(Ui.Rect(transform, "Credit", 500, 6, 1000, 30, 0.5f, 1), "Map data © OpenStreetMap contributors (ODbL)  |  Elevation: Copernicus DEM", 20, Color.white);
+            Ui.Glow(credit, Color.black, 1.5f);
+            drive.SetActive(false);
+        }
+
+        GameObject Group(string name)
+        {
+            return Ui.Fill(transform, name, new Color(0, 0, 0, 0), false).gameObject;
+        }
+
+        static void Tap(Transform parent, string label, float x, float y, Color colour, System.Action action)
+        {
+            RectTransform r = Ui.Rect(parent, label, x, y, 200, 180, 1, 0);
+            Ui.Panel(r, colour, new Color(colour.r * 0.2f, colour.g * 0.2f, colour.b * 0.35f, 0.6f), 22, 14);
+            Ui.Glow(Ui.Text(r, label, 40, Color.white, TextAnchor.MiddleCenter, true), colour);
+            Ui.Press(r, null);
+            r.GetComponent<PressFx>().down = action;
+        }
+
+        static void Small(Transform parent, string label, float x, System.Action action)
+        {
+            RectTransform holder = Ui.Rect(parent, label, x, 40, 140, 74, 1, 1);
+            Ui.Button(holder, label, 0, 0, 140, 74, Ui.Purple, action, 28);
+        }
+
+        public void Driving(bool value)
+        {
+            DriveControls.Reset();
+            PlayerInput.Reset();
+            drive.SetActive(value);
+            foot.SetActive(!value);
+        }
+
+        void Update()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape)) ride.Leave();
         }
 
         void OnDisable() { PlayerInput.Reset(); }
-
-        RectTransform Area(string name, Vector2 min, Vector2 max, Color color)
-        {
-            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(transform, false);
-            RectTransform r = (RectTransform)go.transform;
-            r.anchorMin = min; r.anchorMax = max; r.offsetMin = r.offsetMax = Vector2.zero;
-            go.GetComponent<Image>().color = color;
-            return r;
-        }
-
-        RectTransform Box(string name, Vector2 anchor, Vector2 position, float size, Color color)
-        {
-            RectTransform r = Area(name, anchor, anchor, color);
-            r.sizeDelta = new Vector2(size, size);
-            r.anchoredPosition = position;
-            return r;
-        }
-
-        HoldButton Button(string text, Vector2 position)
-        {
-            RectTransform r = Box(text, new Vector2(1, 0), position, 180, new Color(0, 0, 0, 0.35f));
-            Label(r, text, 36);
-            return r.gameObject.AddComponent<HoldButton>();
-        }
-
-        static Text Label(Transform parent, string text, int size)
-        {
-            GameObject go = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            go.transform.SetParent(parent, false);
-            Text t = go.GetComponent<Text>();
-            t.text = text; t.fontSize = size; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            RectTransform r = t.rectTransform;
-            r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
-            return t;
-        }
     }
 }

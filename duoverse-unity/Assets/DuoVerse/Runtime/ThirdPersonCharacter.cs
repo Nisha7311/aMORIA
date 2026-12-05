@@ -19,13 +19,14 @@ namespace DuoVerse
 
         void Update()
         {
+            if (Input.GetKeyDown(KeyCode.Space)) PlayerInput.PressJump();
             if (PlayerInput.TakeCrouch())
             {
                 if (!crouching) SetCrouch(true);
                 else if (CanStand()) SetCrouch(false);
             }
 
-            Vector2 s = PlayerInput.Stick;
+            Vector2 s = Vector2.ClampMagnitude(PlayerInput.Stick + new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
             Vector3 forward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
             Vector3 wish = forward * s.y + Vector3.Cross(Vector3.up, forward) * s.x;
             float amount = Mathf.Clamp01(wish.magnitude);

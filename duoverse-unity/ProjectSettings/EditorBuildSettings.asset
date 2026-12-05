@@ -6,6 +6,12 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/DuoVerse/Generated/Hub.unity
+    guid: 2eec932d4d684ff438dfb6994d37ffb5
+  - enabled: 1
+    path: Assets/DuoVerse/Generated/Race.unity
+    guid: b90579dab86e2694583b2a75b486d910
+  - enabled: 1
     path: Assets/DuoVerse/Generated/ThanjavurPilot.unity
     guid: da6b4c16c73c66e448a4d55ddc45d352
   m_configObjects: {}

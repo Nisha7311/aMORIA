@@ -15,7 +15,7 @@ namespace DuoVerse.Core.Racing
 
     [Serializable] public class Quest { public string id; public int progress; public bool claimed; }
 
-    [Serializable] public class RaceRecord { public string mode, vehicle; public int position, racers, coins, xp, day; public float seconds; }
+    [Serializable] public class RaceRecord { public string mode, vehicle, who; public int position, racers, coins, xp, day; public float seconds; }
 
     [Serializable] public class Settings { public float music = 0.7f, effects = 0.9f; public int quality = 1; public bool tilt; public int camera; }
 
@@ -268,7 +268,7 @@ namespace DuoVerse.Core.Racing
             Reward r = Rules.RewardFor(outcome);
             RaceRecord record = new RaceRecord
             {
-                mode = outcome.Mode.ToString(), vehicle = Active.selected, position = outcome.Position, racers = outcome.Racers,
+                mode = outcome.Mode.ToString(), vehicle = Active.selected, who = Active.title, position = outcome.Position, racers = outcome.Racers,
                 seconds = outcome.Seconds, coins = r.Coins, xp = r.Xp, day = Day(now)
             };
             Data.coins += r.Coins; Data.trophies += r.Trophies; Data.tokens += r.Tokens;
@@ -283,6 +283,30 @@ namespace DuoVerse.Core.Racing
             }
             CheckAchievements();
             return record;
+        }
+
+        public const int RefillPrice = 5, TokenPrice = 15, CoinPackPrice = 5, CoinPack = 1000;
+
+        /// <summary>Exchanges use only diamonds earned in play; there is no real money.</summary>
+        public bool BuyEnergy()
+        {
+            if (Data.diamonds < RefillPrice || Data.energy >= MaxEnergy) return false;
+            Data.diamonds -= RefillPrice; Data.energy = MaxEnergy;
+            return true;
+        }
+
+        public bool BuyToken()
+        {
+            if (Data.diamonds < TokenPrice) return false;
+            Data.diamonds -= TokenPrice; Data.tokens++;
+            return true;
+        }
+
+        public bool BuyCoins()
+        {
+            if (Data.diamonds < CoinPackPrice) return false;
+            Data.diamonds -= CoinPackPrice; Data.coins += CoinPack;
+            return true;
         }
 
         public void CheckAchievements()

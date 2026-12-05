@@ -1,27 +1,30 @@
+using DuoVerse.Core.Racing;
 using UnityEngine;
 
 namespace DuoVerse
 {
-    /// <summary>Builds the world, then places the character and motorcycle on the road.</summary>
+    /// <summary>Builds the world, then places the walker and the selected vehicle on the
+    /// road.</summary>
     [DefaultExecutionOrder(-100)]
     public class PilotBootstrap : MonoBehaviour
     {
         public WorldBuilder world;
-        public Transform character, motorcycle;
+        public Transform character;
         public Vegetation vegetation;
+        public RideInteraction ride;
 
         void Awake()
         {
-            Application.targetFrameRate = 30;
-            Screen.sleepTimeout = SleepTimeout.NeverSleep;
-            // Very dense screens render at 900 lines to protect frame rate and heat.
-            if (Screen.height > 900) Screen.SetResolution(Screen.width * 900 / Screen.height, 900, true);
+            GameState.Apply();
             world.Build();
             if (vegetation != null) vegetation.Build();
             float x = world.Pilot.spawn_x, z = world.Pilot.spawn_z;
-            Vector3 spawn = new Vector3(x, world.Terrain.Sample(x, z) + 0.15f, z);
-            character.position = spawn;
-            motorcycle.position = new Vector3(x + 1.6f, world.Terrain.Sample(x + 1.6f, z) + 0.2f, z);
+            character.position = new Vector3(x, world.Terrain.Sample(x, z) + 0.15f, z);
+            Career career = GameState.Career;
+            VehicleSpec spec = VehicleCatalog.Find(career.Active.selected);
+            ride.bike = CarController.Create(spec, career.Find(spec.Id), new Vector3(x - 2.6f, world.Terrain.Sample(x - 2.6f, z) + 0.3f, z + 0.5f), Quaternion.Euler(0, -90, 0));
+            ride.bike.locked = true;
+            AudioListener.volume = GameState.Effects;
             Physics.SyncTransforms();
         }
     }
