@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.TwoVerse" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/midnight</item>
+    </style>
+    <color name="midnight">#FF120B2E</color>
+</resources>
