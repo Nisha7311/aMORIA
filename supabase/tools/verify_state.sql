@@ -19,4 +19,6 @@ select name, ok from (
             case when to_regclass('cron.job') is null then 'select 0 as c'
                  else 'select count(*) as c from cron.job where jobname = ''amoria-reminders'' and active' end,
             false, true, '')))[1]::text::int > 0
+  union all select 10, '0008 private sound choices',
+         exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_preferences' and column_name = 'sounds')
 ) checks order by n;

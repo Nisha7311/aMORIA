@@ -46,8 +46,12 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(userId, signedIn) {
                 if (userId != null) {
                     app.appearance.use(userId)
+                    app.sounds.use(userId)
                     Look.loadPhoto(userId)
-                    if (signedIn) app.appearance.sync(userId)
+                    if (signedIn) {
+                        app.appearance.sync(userId)
+                        app.sounds.sync(userId)
+                    }
                 } else {
                     Look.loadPhoto(app.appearance.lastAccount)
                 }

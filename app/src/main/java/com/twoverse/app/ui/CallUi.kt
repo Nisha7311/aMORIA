@@ -2,9 +2,7 @@ package com.twoverse.app.ui
 
 import android.app.Activity
 import android.media.AudioManager
-import android.media.RingtoneManager
 import android.media.ToneGenerator
-import android.os.Build
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -139,22 +137,10 @@ private val activeButton: Color get() = ButtonColour
 private val endRed = Color(0xFFE5324B)
 private val acceptGreen = Color(0xFF22B35E)
 
-/** Ringtone for the person being called, a soft ring-back tone for the caller. */
+/** A soft ring-back tone for the caller. The person being called rings from the application. */
 @Composable
 private fun CallSounds(phase: Phase) {
-    val context = LocalContext.current
     DisposableEffect(phase) {
-        val ringtone = if (phase == Phase.RINGING) {
-            runCatching {
-                RingtoneManager.getRingtone(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE))?.apply {
-                    if (Build.VERSION.SDK_INT >= 28) isLooping = true
-                    val manager = context.getSystemService(AudioManager::class.java)
-                    if (manager.ringerMode == AudioManager.RINGER_MODE_NORMAL) play()
-                }
-            }.getOrNull()
-        } else {
-            null
-        }
         val tone = if (phase == Phase.CALLING) {
             runCatching {
                 ToneGenerator(AudioManager.STREAM_VOICE_CALL, 55).apply { startTone(ToneGenerator.TONE_SUP_RINGTONE) }
@@ -163,7 +149,6 @@ private fun CallSounds(phase: Phase) {
             null
         }
         onDispose {
-            ringtone?.stop()
             tone?.stopTone()
             tone?.release()
         }
@@ -176,7 +161,6 @@ fun CallScreen(space: Space, calls: CallManager, call: CallState, onAccept: () -
     DisposableEffect(Unit) {
         activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         Notifier.visibleTarget = "call"
-        Notifier.cancelCall(space.app)
         onDispose {
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             Notifier.visibleTarget = null

@@ -40,7 +40,24 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID
 
-class SupabaseBackend(url: String, anonKey: String) : Backend, ContentRemote, PreferencesRemote {
+class SupabaseBackend(url: String, anonKey: String) : Backend, ContentRemote, PreferencesRemote, SoundRemote {
+
+    override suspend fun loadSounds(): String? {
+        val id = currentUserId() ?: error("not signed in")
+        val rows = client.postgrest.from("user_preferences").select { filter { eq("user_id", id) } }.data
+        return ((Json.parseToJsonElement(rows) as JsonArray).firstOrNull()
+            ?.let { (it as JsonObject)["sounds"] } as? JsonObject)?.toString()
+    }
+
+    override suspend fun saveSounds(document: String) {
+        val id = currentUserId() ?: error("not signed in")
+        client.postgrest.from("user_preferences").upsert(
+            buildJsonObject {
+                put("user_id", id)
+                put("sounds", Json.parseToJsonElement(document))
+            },
+        )
+    }
 
     override suspend fun loadPreferences(): String? {
         val id = currentUserId() ?: error("not signed in")

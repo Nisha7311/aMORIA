@@ -8,6 +8,7 @@ need the two-phone test.
 
 | Document | Contents |
 |---|---|
+| [docs/SOUNDS.md](docs/SOUNDS.md) | **0.7**: ringtones and notification sounds (not yet built) |
 | [docs/REMINDERS.md](docs/REMINDERS.md) | **0.6**: reminders, recurring expenses, nicknames |
 | [docs/THEMES.md](docs/THEMES.md) | **Theme Store**: update steps, what is themed, tests |
 | [docs/CALL_AUDIT.md](docs/CALL_AUDIT.md) | **Calls not connecting: start here** |

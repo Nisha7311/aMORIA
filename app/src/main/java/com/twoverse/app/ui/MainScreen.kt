@@ -181,7 +181,7 @@ fun MainScreen(
                 if (!typing) {
                     val tab = when (route) {
                         in planRoutes -> "plans"
-                        "themes" -> "more"
+                        "themes", "sounds" -> "more"
                         "memories" -> "home"
                         else -> route
                     }
@@ -210,6 +210,7 @@ fun MainScreen(
                             "memories" -> MemoriesScreen(space)
                             "more" -> MoreScreen(space, state, viewModel)
                             "themes" -> ThemeStore(space)
+                            "sounds" -> SoundsScreen(space)
                             else -> HomeScreen(space)
                         }
                     }

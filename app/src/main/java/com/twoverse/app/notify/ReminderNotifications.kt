@@ -24,6 +24,7 @@ import com.twoverse.app.TwoVerseApp
 import com.twoverse.app.domain.Bills
 import com.twoverse.app.domain.Money
 import com.twoverse.app.domain.Nudges
+import com.twoverse.app.domain.SoundCategory
 import com.twoverse.app.domain.Target
 import com.twoverse.app.domain.Write
 import com.twoverse.app.domain.file
@@ -54,6 +55,9 @@ object ReminderNotifications {
         is Target.Nudge -> "nudge:${target.id}:${target.date}".hashCode()
     }
 
+    /** A love reminder is a message from the partner; a bill is a reminder. */
+    private fun category(target: Target) = if (target is Target.Nudge) SoundCategory.PARTNER else SoundCategory.REMINDER
+
     private fun allowed(context: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
@@ -68,7 +72,7 @@ object ReminderNotifications {
             if (known) return
         }
         if (target is Target.Nudge && open && target.slot != state.slot) return
-        if (!app.settings.enabled("reminder") || !allowed(app) || !app.settings.firstTime("act:$text")) return
+        if (!app.settings.enabled(category(target).id) || !allowed(app) || !app.settings.firstTime("act:$text")) return
         show(app, target, title, body, snoozing = false)
         if (target is Target.Nudge && open) {
             app.apply(Nudges.delivered(app.engine.state.value.items, target.id, target.date, target.slot))
@@ -114,7 +118,7 @@ object ReminderNotifications {
         val id = idFor(target)
         val shown = if (app.settings.hidePreviews) "Open Amoria to see it" else body
         val heading = if (target is Target.Pay) "Amoria ❤️ – Payment Reminder" else "$title · Amoria"
-        val builder = NotificationCompat.Builder(app, "reminder")
+        val builder = NotificationCompat.Builder(app, app.channels.id(category(target)))
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(app.accentColour())
             .setContentTitle(heading)
@@ -151,7 +155,7 @@ object ReminderNotifications {
         if (!allowed(app)) return
         app.getSystemService(NotificationManager::class.java).notify(
             idFor(target),
-            NotificationCompat.Builder(app, "reminder")
+            NotificationCompat.Builder(app, app.channels.id(category(target)))
                 .setSmallIcon(R.drawable.ic_notification).setColor(app.accentColour())
                 .setContentTitle(title).setContentText(body)
                 .setSilent(true).setAutoCancel(true).setTimeoutAfter(15_000)

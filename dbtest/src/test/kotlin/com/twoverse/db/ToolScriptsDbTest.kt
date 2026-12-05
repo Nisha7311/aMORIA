@@ -24,7 +24,7 @@ class ToolScriptsDbTest {
                 c.createStatement().executeQuery(File(tools, "verify_state.sql").readText()).use {
                     while (it.next()) checks[it.getString(1)] = it.getBoolean(2)
                 }
-                assertEquals(9, checks.size)
+                assertEquals(10, checks.size)
                 // The local database has no pg_cron; everything else must be satisfied.
                 assertEquals(listOf("reminder scheduler job"), checks.filterValues { !it }.keys.toList())
                 c.createStatement().executeQuery(File(tools, "export_data.sql").readText()).use {

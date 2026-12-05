@@ -11,6 +11,7 @@ import coil.decode.VideoFrameDecoder
 import com.twoverse.app.call.CallLog
 import com.twoverse.app.call.CallManager
 import com.twoverse.app.call.CallReport
+import com.twoverse.app.call.Phase
 import com.twoverse.app.call.Relay
 import com.twoverse.app.domain.Ice
 import com.twoverse.app.domain.Calls
@@ -42,6 +43,18 @@ import com.twoverse.app.notify.Settings
 import com.twoverse.app.notify.SyncWorker
 import com.twoverse.app.data.AppearanceController
 import com.twoverse.app.data.AppearancePreferences
+import com.twoverse.app.data.SoundController
+import com.twoverse.app.data.SoundPreferences
+import com.twoverse.app.domain.SoundCategory
+import com.twoverse.app.notify.Ringer
+import com.twoverse.app.notify.SoundChannels
+import com.twoverse.app.notify.SoundLibrary
+import com.twoverse.app.notify.SoundPlayer
+import com.twoverse.app.notify.Visibility
+import com.twoverse.app.notify.ring
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import com.twoverse.app.ui.Look
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -77,6 +90,15 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
     val settings by lazy { Settings(this) }
     val appearance by lazy { AppearanceController(AppearancePreferences(this)) { if (isConfigured) backend else null } }
     val callReport by lazy { CallReport(this) }
+    val visibility = Visibility()
+    val soundLibrary by lazy { SoundLibrary(this) }
+    val channels by lazy { SoundChannels(this, soundLibrary) }
+    val sounds by lazy {
+        SoundController(SoundPreferences(this), appearance.lastAccount, { if (isConfigured) backend else null }) { channels.apply(it) }
+    }
+    /** Previews in the sound settings. */
+    val preview by lazy { SoundPlayer(this) }
+    private val ringer by lazy { Ringer(this) }
 
     /** Settings typed on this phone win over any relay built into the app. */
     fun relay(): Relay =
@@ -100,6 +122,7 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         super.onCreate()
         Look.assets = assets
         Look.bind(appearance.prefs.value, filesDir)
+        registerActivityLifecycleCallbacks(visibility)
         startServices()
     }
 
@@ -108,6 +131,45 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         if (isConfigured) {
             Push.start(this)
             SyncWorker.schedule(this)
+            watchCalls()
+        }
+        scope.launch { visibility.visible.collect { if (!it) preview.stop() } }
+    }
+
+    /** Looks for a call at once, rather than at the next regular check. */
+    fun checkCalls() {
+        if (isConfigured) scope.launch { calls.poll() }
+    }
+
+    /**
+     * The one place that decides what rings: the chosen ringtone inside Amoria while it
+     * is in front, otherwise the call notification. Never both.
+     */
+    private fun watchCalls() {
+        scope.launch {
+            var rang = false
+            combine(calls.state.map { it.phase to it.video }.distinctUntilChanged(), visibility.visible) { call, front -> call to front }
+                .collect { (call, visible) ->
+                    val (phase, video) = call
+                    val category = if (video) SoundCategory.VIDEO_CALL else SoundCategory.VOICE_CALL
+                    if (phase == Phase.RINGING) {
+                        preview.stop()
+                        if (visible) {
+                            Notifier.cancelCall(this@TwoVerseApp)
+                            ringer.ring(soundLibrary, category, sounds.prefs.value.choice(category), sounds.prefs.value.ringVolume)
+                        } else {
+                            ringer.stop()
+                            val partner = if (engine.state.value.slot == 1) 2 else 1
+                            Notifier.ringing(this@TwoVerseApp, category, nameOf(partner), if (video) "Incoming video call" else "Incoming voice call")
+                        }
+                        rang = true
+                    } else {
+                        ringer.stop()
+                        // Only after ringing here: a notification posted by push must survive start-up.
+                        if (rang) Notifier.cancelCall(this@TwoVerseApp)
+                        rang = false
+                    }
+                }
         }
     }
 
@@ -184,7 +246,7 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         val recent = System.currentTimeMillis() - 24 * 60 * 60 * 1000
         Calls.history(state.items).filter { Calls.isMissed(it, state.slot) && it.long("at") > recent }.forEach {
             Notifier.show(
-                this, "missed:${it.id}", "message", "Missed call 💔",
+                this, "missed:${it.id}", "missed", "Missed call 💔",
                 if (it.flag("video")) "You missed a video call" else "You missed a voice call", "chat",
             )
         }

@@ -1,13 +1,7 @@
 package com.twoverse.app.ui
 
-import android.Manifest
 import android.app.Activity
-import android.content.Intent
-import android.os.Build
-import android.provider.Settings as SystemSettings
 import android.view.WindowManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,8 +28,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.twoverse.app.domain.Rules
-import com.twoverse.app.notify.Notifier
-import com.twoverse.app.notify.Push
 import kotlinx.coroutines.launch
 
 @Composable
@@ -170,24 +162,15 @@ fun MoreScreen(space: Space, state: UiState, viewModel: AppViewModel) {
         TextButton(onClick = { space.app.scope.launch { space.app.syncAndNotify() } }) { Text("Sync now") }
     }
 
-    Section("🔔", "Notifications", section == "notify", { toggle("notify") }) {
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-            if (!it) space.toast("Notifications stay off until allowed in phone settings.")
+    Panel(onClick = { space.navigate("sounds") }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ThemedIcon("🔔", 22)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text("Sounds & Notifications", fontSize = 16.sp)
+                Hint("Ringtones, notification tones and your own sounds")
+            }
+            Text("›", color = Gold, fontSize = 24.sp)
         }
-        Hint(
-            if (Push.configured) "This build includes instant push. It needs the server steps in the setup guide."
-            else "Instant push is not configured in this build. While the app is closed, news arrives about every 15 minutes.",
-        )
-        RoyalOutlined(onClick = {
-            if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }) { Text("Allow notifications") }
-        RoyalOutlined(onClick = {
-            activity?.startActivity(
-                Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(SystemSettings.EXTRA_APP_PACKAGE, space.app.packageName),
-            )
-        }) { Text("Sounds and phone settings") }
-        Notifier.types.forEach { (type, label) -> Toggle(label, settings.enabled(type)) { settings.setEnabled(type, it) } }
     }
 
     Panel(onClick = { space.navigate("themes") }) {
@@ -203,7 +186,7 @@ fun MoreScreen(space: Space, state: UiState, viewModel: AppViewModel) {
 
     Section("🎧", "Help & support", section == "help", { toggle("help") }) {
         Text("• Not syncing? Check the internet, then use App settings → Sync now.")
-        Text("• Late alerts? Allow notifications and exclude Amoria from battery saving.")
+        Text("• Late alerts? Allow notifications under Sounds & Notifications and exclude Amoria from battery saving.")
         Text("• Calls stuck on Connecting? Try Wi-Fi; some mobile networks need a relay.")
         Text("• Server paused? Free projects pause when unused; reopen it in the Supabase dashboard.")
         Text("• Keep your memories safe: save a backup now and then.")

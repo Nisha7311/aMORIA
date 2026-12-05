@@ -1,24 +1,33 @@
 package com.twoverse.app.notify
 
 import android.Manifest
-import android.app.NotificationChannel
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.twoverse.app.MainActivity
 import com.twoverse.app.R
+import com.twoverse.app.TwoVerseApp
+import com.twoverse.app.domain.SoundCategory
 
 /** Per-device choices. */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    fun enabled(type: String) = prefs.getBoolean("notify_$type", true)
+    /** Whether this kind of notification is shown at all. Newer kinds follow the older one they came from. */
+    fun enabled(type: String): Boolean {
+        val earlier = when (type) {
+            "call_video" -> "call"
+            "missed" -> "message"
+            else -> null
+        }
+        return prefs.getBoolean("notify_$type", earlier == null || prefs.getBoolean("notify_$earlier", true))
+    }
+
     fun setEnabled(type: String, on: Boolean) = prefs.edit().putBoolean("notify_$type", on).apply()
 
     var hidePreviews: Boolean
@@ -65,79 +74,88 @@ class Settings(context: Context) {
 }
 
 object Notifier {
-    val types = listOf(
-        "message" to "Chat messages",
-        "love" to "Love notes",
-        "reminder" to "Important reminders",
-        "expense" to "Expenses and budgets",
-        "goal" to "Goal progress",
-        "task" to "Tasks",
-        "event" to "Events",
-        "memory" to "New memories",
-        "pinned" to "Pinned messages",
-        "call" to "Incoming calls",
-    )
-
-    /** The screen currently visible, so its own alerts are not repeated. */
+    /** The screen currently open, so its own alerts are not repeated while it is in front. */
     @Volatile
     var visibleTarget: String? = null
 
     fun createChannels(context: Context) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        types.forEach { (type, name) ->
-            val loud = type in listOf("call", "love", "reminder", "message")
-            val channel = NotificationChannel(
-                type, name,
-                if (loud) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT,
-            )
-            if (type == "call") {
-                channel.setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE).build(),
-                )
-                channel.enableVibration(true)
-            }
-            manager.createNotificationChannel(channel)
-        }
+        val app = context.applicationContext as TwoVerseApp
+        app.channels.apply(app.sounds.prefs.value)
     }
 
+    fun allowed(context: Context) = android.os.Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
     fun show(context: Context, key: String, type: String, title: String, body: String, target: String) {
-        val settings = Settings(context)
-        if (!settings.enabled(type) || !settings.firstTime(key)) return
-        if (target == visibleTarget) return
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED && android.os.Build.VERSION.SDK_INT >= 33
-        ) {
+        val app = context.applicationContext as TwoVerseApp
+        val category = SoundCategory.forNotice(type, body)
+        if (!app.settings.enabled(category.id) || !app.settings.firstTime(key)) return
+        val visible = app.visibility.visible.value
+        if (visible && target == visibleTarget) return
+        // With Amoria in front, a call rings on the call screen; a notification would ring twice.
+        if (category.ringtone && visible) {
+            app.checkCalls()
             return
         }
-        val id = if (type == "call") CALL_ID else key.hashCode()
+        if (!allowed(context)) return
+        if (category.ringtone) ringing(app, category, title, body)
+        else post(app, category, key.hashCode(), title, body, target)
+    }
+
+    /** Rings through Android while Amoria is not in front. One call has one notification. */
+    fun ringing(app: TwoVerseApp, category: SoundCategory, title: String, body: String) {
+        if (!app.settings.enabled(category.id) || !allowed(app)) return
+        val manager = app.getSystemService(NotificationManager::class.java)
+        if (manager.activeNotifications.any { it.id == CALL_ID }) return
+        post(app, category, CALL_ID, title, body, "call")
+    }
+
+    /** Sends a sample through the real channel. Returns why nothing will appear, if so. */
+    fun test(app: TwoVerseApp, category: SoundCategory): String? {
+        val manager = app.getSystemService(NotificationManager::class.java)
+        if (!allowed(app) || !manager.areNotificationsEnabled()) return "Allow Amoria's notifications first."
+        if (app.channels.channel(category)?.importance == NotificationManager.IMPORTANCE_NONE) {
+            return "This kind is blocked in Android settings."
+        }
+        post(app, category, TEST_ID, "Test: ${category.label}", "This is how it will sound.", "chat", ringFor = 12_000)
+        return null
+    }
+
+    private fun post(
+        app: TwoVerseApp, category: SoundCategory, id: Int, title: String, body: String, target: String,
+        ringFor: Long = 45_000,
+    ) {
         val open = PendingIntent.getActivity(
-            context, id,
-            Intent(context, MainActivity::class.java)
+            app, id,
+            Intent(app, MainActivity::class.java)
                 .putExtra(MainActivity.TARGET, target)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val shown = if (settings.hidePreviews) "Open Amoria to see it" else body
-        val builder = NotificationCompat.Builder(context, type)
+        val shown = if (app.settings.hidePreviews) "Open Amoria to see it" else body
+        val builder = NotificationCompat.Builder(app, app.channels.id(category))
             .setSmallIcon(R.drawable.ic_notification)
-            .setColor((context.applicationContext as com.twoverse.app.TwoVerseApp).accentColour())
+            .setColor(app.accentColour())
             .setContentTitle(title)
             .setContentText(shown)
             .setStyle(NotificationCompat.BigTextStyle().bigText(shown))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-        if (type == "call") {
+        if (category.ringtone) {
             builder.setCategory(NotificationCompat.CATEGORY_CALL)
                 .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setTimeoutAfter(45_000)
+                .setTimeoutAfter(ringFor)
         }
-        context.getSystemService(NotificationManager::class.java).notify(id, builder.build())
+        val notification = builder.build()
+        // A call keeps ringing until it is opened, dismissed, answered elsewhere or times out.
+        if (category.ringtone) notification.flags = notification.flags or Notification.FLAG_INSISTENT
+        app.getSystemService(NotificationManager::class.java).notify(id, notification)
     }
 
     fun cancelCall(context: Context) =
         context.getSystemService(NotificationManager::class.java).cancel(CALL_ID)
 
     private const val CALL_ID = 77
+    private const val TEST_ID = 78
 }

@@ -224,6 +224,15 @@ class SharedContentDbTest {
     }
 
     @Test
+    fun soundChoicesArePrivateAndNeedNoAppearanceFirst() {
+        alice.value("insert into public.user_preferences (sounds) values ('{\"updatedAt\":1}') returning 1")
+        assertEquals("{}", alice.value("select appearance::text from public.user_preferences"))
+        assertEquals("0", bob.value("select count(*) from public.user_preferences"))
+        assertEquals(null, bob.value("update public.user_preferences set sounds = '{}' where user_id = ? returning 1", alice))
+        assertThrows(SQLException::class.java) { alice.value("update public.user_preferences set sounds = '[]' returning 1") }
+    }
+
+    @Test
     fun deviceTokenMovesWithTheSignedInUser() {
         alice.value("select public.register_device('token-0123456789')")
         bob.value("select public.register_device('token-0123456789')")
