@@ -16,7 +16,7 @@ namespace DuoVerse.EditorTools
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = PilotSceneBuilder.AllScenes,
-                locationPathName = "Builds/DuoVerse-devtest-0.4.0.apk",
+                locationPathName = "Builds/DuoVerse-devtest-0.5.0.apk",
                 target = BuildTarget.Android,
                 options = BuildOptions.Development
             });
@@ -72,8 +72,8 @@ namespace DuoVerse.EditorTools
             PlayerSettings.Android.forceInternetPermission = true;
             PlayerSettings.productName = "Racing Universe";
             PlayerSettings.companyName = "DuoVerse";
-            PlayerSettings.bundleVersion = "0.4.0";
-            PlayerSettings.Android.bundleVersionCode = 4;
+            PlayerSettings.bundleVersion = "0.5.0";
+            PlayerSettings.Android.bundleVersionCode = 5;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.duoverse.devtest");
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);

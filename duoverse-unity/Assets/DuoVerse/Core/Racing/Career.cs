@@ -9,7 +9,7 @@ namespace DuoVerse.Core.Racing
     public enum Metric { RacesFinished, MetresDriven, Drifts, Wins, RewardsCollected, VehiclesUnlocked, Championships, VehiclesUpgraded }
 
     // Save data: public fields and arrays or lists only, so UnityEngine.JsonUtility can store it.
-    [Serializable] public class Player { public string title, name; public int xp, level = 1; public string selected; }
+    [Serializable] public class Player { public string name; public int xp, level = 1; public string selected; }
 
     [Serializable] public class Owned { public string id; public int[] parts = new int[9]; public uint paint; public int rims, spoiler, kit; public uint neon; public bool favourite; }
 
@@ -22,8 +22,9 @@ namespace DuoVerse.Core.Racing
     [Serializable] public class SaveData
     {
         public int version = 1;
-        public Player king = new Player { title = "King", name = "Nisha", selected = VehicleCatalog.Starter };
-        public Player queen = new Player { title = "Queen", name = "Ranjith", selected = VehicleCatalog.Starter };
+        // The two people sharing this game. Field names are kept so older saves load.
+        public Player king = new Player { name = "Player 1", selected = VehicleCatalog.Starter };
+        public Player queen = new Player { name = "Player 2", selected = VehicleCatalog.Starter };
         public bool queenActive;
         public int coins = 500, diamonds = 5, tokens, trophies, energy = Career.MaxEnergy;
         public long energyStamp;
@@ -101,12 +102,39 @@ namespace DuoVerse.Core.Racing
             foreach (Player p in new[] { Data.king, Data.queen })
             {
                 if (p.level < 1) p.level = 1;
+                if (CleanName(p.name) == null) p.name = p == Data.king ? "Player 1" : "Player 2";
                 if (Find(p.selected) == null) p.selected = VehicleCatalog.Starter;
             }
             Refresh(now);
         }
 
         public Player Active { get { return Data.queenActive ? Data.queen : Data.king; } }
+
+        public Player Partner { get { return Data.queenActive ? Data.king : Data.queen; } }
+
+        public const int NameLength = 20;
+
+        /// <summary>A name safe to show and send: trimmed, without markup or separators;
+        /// null if nothing is left.</summary>
+        public static string CleanName(string typed)
+        {
+            if (typed == null) return null;
+            var s = new System.Text.StringBuilder();
+            foreach (char c in typed) if (c >= ' ' && "<>|\"\\".IndexOf(c) < 0) s.Append(c);
+            string r = s.ToString().Trim();
+            if (r.Length > NameLength) r = r.Substring(0, NameLength).Trim();
+            return r.Length == 0 ? null : r;
+        }
+
+        public static bool IsPlaceholderName(string name) { return name == "Player 1" || name == "Player 2"; }
+
+        public bool Rename(Player p, string typed)
+        {
+            string name = CleanName(typed);
+            if (p == null || name == null || name == p.name) return false;
+            p.name = name;
+            return true;
+        }
 
         /// <summary>The garage is shared; unlocking uses the higher of the two levels.</summary>
         public int GarageLevel { get { return Math.Max(Data.king.level, Data.queen.level); } }
@@ -268,7 +296,7 @@ namespace DuoVerse.Core.Racing
             Reward r = Rules.RewardFor(outcome);
             RaceRecord record = new RaceRecord
             {
-                mode = outcome.Mode.ToString(), vehicle = Active.selected, who = Active.title, position = outcome.Position, racers = outcome.Racers,
+                mode = outcome.Mode.ToString(), vehicle = Active.selected, who = Data.queenActive ? "2" : "1", position = outcome.Position, racers = outcome.Racers,
                 seconds = outcome.Seconds, coins = r.Coins, xp = r.Xp, day = Day(now)
             };
             Data.coins += r.Coins; Data.trophies += r.Trophies; Data.tokens += r.Tokens;

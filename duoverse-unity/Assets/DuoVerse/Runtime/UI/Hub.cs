@@ -30,6 +30,7 @@ namespace DuoVerse
             Assemble(GameState.HubScreen);
             C.Refresh(DateTime.Now);
             GameState.Save();
+            if (Career.IsPlaceholderName(C.Active.name)) Say("Set your name in Settings (gear button)");
         }
 
         public void Assemble(string first)
@@ -87,6 +88,7 @@ namespace DuoVerse
             if (name == "Garage" && inspect == null) inspect = C.Active.selected;
             VehicleSpec on = VehicleCatalog.Find(name == "Garage" ? inspect : C.Active.selected);
             showroom.Show(on, C.Find(on.Id));
+            showroom.Names();
             if (changed) showroom.Frame(!Application.isPlaying);
             TopBar();
             Navigation();
@@ -130,16 +132,16 @@ namespace DuoVerse
 
         void PlayerCard(Player p, float x, float width, Color colour, bool queen)
         {
-            RectTransform card = Ui.Rect(top, p.title, x, 14, width, 96, 0, 1);
+            RectTransform card = Ui.Rect(top, queen ? "Second player" : "First player", x, 14, width, 96, 0, 1);
             Ui.Panel(card, colour, D.queenActive == queen ? new Color(colour.r * 0.22f, colour.g * 0.18f, colour.b * 0.35f, 0.92f) : Ui.Navy, 18, D.queenActive == queen ? 14 : 6);
             var face = Ui.Child(card, "Portrait", 10, 8, 80, 80);
             Ui.Panel(face, colour, Ui.Deep, 0, 8);
             Ui.Icon(face, queen ? Ui.HeartFull : Ui.Star, 16, 16, 38, colour);
-            Ui.Label(card, p.title + p.name, 108, 6, 230, 40, 34, Color.white);
+            Ui.Label(card, p.name, 108, 6, 230, 40, p.name.Length > 12 ? 25 : 34, Color.white).supportRichText = false;
             Ui.Label(card, "Lv. " + p.level, width - 100, 10, 90, 34, 25, Ui.Faint, TextAnchor.MiddleRight);
             Ui.Bar(card, 110, 50, width - 140, 14, (float)p.xp / Career.XpToNext(p.level), colour);
             Ui.Label(card, "XP   " + p.xp.ToString("N0") + " / " + Career.XpToNext(p.level).ToString("N0"), 110, 66, width - 130, 26, 21, Ui.Faint);
-            Ui.Press(card, () => { D.queenActive = queen; inspect = null; GameState.Save(); Open(current); Say(p.title + " " + p.name + " is driving"); });
+            Ui.Press(card, () => { D.queenActive = queen; inspect = null; GameState.Save(); Open(current); Say("This phone is now " + p.name); });
         }
 
         void Wallet(float x, float width, string icon, Color colour, string value)

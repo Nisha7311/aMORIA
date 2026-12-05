@@ -22,8 +22,24 @@ namespace DuoVerse
             BuildMountains();
             BuildSky();
             couple = ProcMesh.Joint("Couple", transform, Vector3.zero);
-            Person(couple, new Vector3(-1.75f, 0, 0.4f), "King\n♛", new Color(0.2f, 0.75f, 1f), false);
-            Person(couple, new Vector3(-1.08f, 0, 0.45f), "Queen\n♥", new Color(1f, 0.25f, 0.75f), true);
+            jackets[0] = Person(couple, new Vector3(-1.75f, 0, 0.4f), new Color(0.2f, 0.75f, 1f), false);
+            jackets[1] = Person(couple, new Vector3(-1.08f, 0, 0.45f), new Color(1f, 0.25f, 0.75f), true);
+            Names();
+        }
+
+        readonly TextMesh[] jackets = new TextMesh[2];
+
+        /// <summary>Puts each player's current name on their jacket.</summary>
+        public void Names()
+        {
+            if (jackets[0] == null) return;
+            SaveData d = GameState.Career.Data;
+            for (int i = 0; i < 2; i++)
+            {
+                string name = i == 0 ? d.king.name : d.queen.name;
+                jackets[i].text = name + (i == 0 ? "\n\u2605" : "\n\u2665");
+                jackets[i].characterSize = 0.0115f * Mathf.Min(1f, 6f / Mathf.Max(1, name.Length));
+            }
         }
 
         public void Show(VehicleSpec spec, Owned owned)
@@ -79,9 +95,9 @@ namespace DuoVerse
             }
         }
 
-        void Person(Transform parent, Vector3 at, string words, Color colour, bool queen)
+        TextMesh Person(Transform parent, Vector3 at, Color colour, bool queen)
         {
-            var go = new GameObject(queen ? "Queen" : "King");
+            var go = new GameObject(queen ? "Second player" : "First player");
             go.SetActive(false);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = at;
@@ -98,11 +114,13 @@ namespace DuoVerse
             go.SetActive(true);
             b.Assemble();
             Transform spine = go.transform.Find("Hips/Spine");
-            VehicleFactory.Label(spine, words, new Vector3(0, 0.24f, -0.135f), 0.0115f, colour, Quaternion.identity).lineSpacing = 0.85f;
-            if (!queen) return;
+            TextMesh words = VehicleFactory.Label(spine, "", new Vector3(0, 0.24f, -0.135f), 0.0115f, colour, Quaternion.identity);
+            words.lineSpacing = 0.85f;
+            if (!queen) return words;
             Transform head = spine.Find("Head");
             ProcMesh.Part("Long hair", head, ProcMesh.Ellipsoid(new Vector3(0.13f, 0.22f, 0.085f), 18, 12), b.hair, new Vector3(0, -0.11f, -0.055f));
             ProcMesh.Part("Crown of hair", head, ProcMesh.Ellipsoid(new Vector3(0.11f, 0.1f, 0.115f), 18, 12), b.hair, new Vector3(0, 0.035f, -0.012f));
+            return words;
         }
 
         void BuildOverlook()

@@ -50,7 +50,7 @@ namespace DuoVerse
             if (room.Partner != null)
             {
                 VehicleSpec v = VehicleCatalog.Find(room.Partner.look.id);
-                Line(w, room.Partner.title + " " + room.Partner.name + "  drives  " + v.Name, 50, 430, 1200, 32, Ui.Pink);
+                Line(w, room.Partner.name + "  drives  " + v.Name, 50, 430, 1200, 32, Ui.Pink);
                 if (room.Host)
                 {
                     Line(w, "Choose for both", 50, 510, 600, 32, Ui.Gold);
@@ -65,7 +65,22 @@ namespace DuoVerse
                 else Line(w, "Your partner (host) chooses the race or Thanjavur.", 50, 520, 1200, 32, Ui.Gold);
             }
             Ui.Button(w, "LEAVE ROOM", 50, 850, 380, 80, Ui.Red, () => { Online.Close(); Open("Multiplayer"); }, 32);
-            Line(w, "Your driver: " + C.Active.title + " " + C.Active.name + " (tap a name card to change)", 470, 868, 1200, 26, Ui.Faint);
+            Line(w, "You are: " + C.Active.name + "   (tap your name card to change)", 470, 868, 1200, 26, Ui.Faint);
+        }
+
+        /// <summary>Edits a player's name; it is saved when typing ends.</summary>
+        void NameBox(Transform parent, float x, float y, Player who)
+        {
+            RectTransform r = Ui.Child(parent, "Name", x, y, 560, 80);
+            Ui.Panel(r, Ui.Pink, Ui.Deep, 12, 8);
+            r.GetComponent<Image>().raycastTarget = true;
+            Text words = Ui.Text(r, "", 40, Color.white);
+            words.supportRichText = false;
+            var input = r.gameObject.AddComponent<InputField>();
+            input.textComponent = words;
+            input.characterLimit = Career.NameLength;
+            input.text = who.name;
+            input.onEndEdit.AddListener(s => { if (C.Rename(who, s)) { GameState.Save(); Open("Settings"); } });
         }
 
         InputField CodeBox(Transform parent, float x, float y, float w, float h)

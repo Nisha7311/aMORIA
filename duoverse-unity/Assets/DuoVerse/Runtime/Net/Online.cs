@@ -14,7 +14,8 @@ namespace DuoVerse
     /// <summary>How the other player looks, as they describe themselves.</summary>
     public class Peer
     {
-        public string id, title, name, scene;
+        public string id, name, scene;
+        public bool second;
         public Owned look = new Owned();
     }
 
@@ -154,7 +155,7 @@ namespace DuoVerse
             Owned o = c.Find(c.Active.selected);
             return string.Join("|", new[]
             {
-                "H", me, Host ? "host" : "guest", c.Active.title, Clean(c.Active.name), o.id, o.paint.ToString(), o.neon.ToString(),
+                "H", me, Host ? "host" : "guest", c.Data.queenActive ? "2" : "1", Clean(c.Active.name), o.id, o.paint.ToString(), o.neon.ToString(),
                 o.rims.ToString(), o.spoiler.ToString(), o.kit.ToString(), UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
             });
         }
@@ -220,8 +221,11 @@ namespace DuoVerse
                 uint.TryParse(f[6], out paint); uint.TryParse(f[7], out neon);
                 int.TryParse(f[8], out rims); int.TryParse(f[9], out spoiler); int.TryParse(f[10], out kit);
                 bool changed = fresh || Partner.look.id != f[5] || Partner.scene != f[11];
-                Partner.title = f[3] == "Queen" ? "Queen" : "King";
-                Partner.name = f[4].Length > 20 ? f[4].Substring(0, 20) : f[4];
+                Partner.second = f[3] == "2";
+                Partner.name = Career.CleanName(f[4]) ?? "Partner";
+                // The partner's own name replaces whatever this phone had for them.
+                Career mine = GameState.Career;
+                if (!Career.IsPlaceholderName(Partner.name) && mine.Rename(mine.Partner, Partner.name)) { GameState.Save(); Version++; }
                 Partner.scene = f[11];
                 Partner.look = new Owned { id = f[5], paint = paint, neon = neon, rims = Mathf.Clamp(rims, 0, 4), spoiler = Mathf.Clamp(spoiler, 0, 3), kit = Mathf.Clamp(kit, 0, 2) };
                 heard = Time.unscaledTime;

@@ -20,9 +20,9 @@ namespace DuoVerse
         {
             if (vehicle != null) Destroy(vehicle.gameObject);
             if (walker != null) Destroy(walker.gameObject);
-            builtFor = peer.look.id + peer.look.paint + peer.title;
+            builtFor = peer.look.id + peer.look.paint + peer.name + peer.second;
             vehicle = VehicleFactory.Build(VehicleCatalog.Find(peer.look.id), peer.look, transform);
-            bool queen = peer.title == "Queen";
+            bool queen = peer.second;
             Color colour = queen ? new Color(1f, 0.25f, 0.75f) : new Color(0.2f, 0.75f, 1f);
             var go = new GameObject("Partner");
             go.SetActive(false);
@@ -37,7 +37,7 @@ namespace DuoVerse
             walker.footwear = Kit.Solid(new Color(0.2f, 0.11f, 0.06f), 0.25f);
             go.SetActive(true);
             walker.Assemble();
-            VehicleFactory.Label(transform, peer.title + peer.name, Vector3.up * 2.7f, 0.04f, colour, Quaternion.identity).gameObject.name = "Name";
+            VehicleFactory.Label(transform, peer.name, Vector3.up * 2.7f, 0.04f, colour, Quaternion.identity).gameObject.name = "Name";
             placed = false;
         }
 
@@ -46,7 +46,7 @@ namespace DuoVerse
             Online room = Online.Room;
             Peer peer = room == null ? null : room.Partner;
             bool show = peer != null && Time.unscaledTime - room.PeerPoseAt < 6f;
-            if (peer != null && builtFor != peer.look.id + peer.look.paint + peer.title)
+            if (peer != null && builtFor != peer.look.id + peer.look.paint + peer.name + peer.second)
             {
                 for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject);
                 vehicle = null; walker = null;

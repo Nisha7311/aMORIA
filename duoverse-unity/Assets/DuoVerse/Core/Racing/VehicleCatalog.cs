@@ -106,8 +106,8 @@ namespace DuoVerse.Core.Racing
             foreach (Family f in Families)
                 for (int i = 0; i < f.Names.Length; i++)
                     all.Add(Create(f, i));
-            all.Add(Royal(KingRide, "King Nisha Imperial", 0x1E6BFFu));
-            all.Add(Royal(QueenRide, "Queen Ranjith Empress", 0xFF3FA4u));
+            all.Add(Royal(KingRide, "Imperial Blue", 0x1E6BFFu));
+            all.Add(Royal(QueenRide, "Empress Rose", 0xFF3FA4u));
             byId = new Dictionary<string, VehicleSpec>();
             foreach (VehicleSpec v in all) byId.Add(v.Id, v);
         }

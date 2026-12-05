@@ -25,7 +25,7 @@ namespace DuoVerse
             if (rival == null && tracker != null)
             {
                 Online r = Online.Room;
-                rival = tracker.Add(r != null && r.Partner != null ? r.Partner.title + " " + r.Partner.name : "Partner");
+                rival = tracker.Add(r != null && r.Partner != null ? r.Partner.name : "Partner");
                 racers.Add(rival);
             }
             Online room = Online.Room;

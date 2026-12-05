@@ -317,15 +317,16 @@ namespace DuoVerse
 
         void Couple()
         {
-            RectTransform w = Window("King & Queen");
+            RectTransform w = Window("Our Couple");
             Player[] board = D.king.level > D.queen.level || D.king.level == D.queen.level && D.king.xp >= D.queen.xp ? new[] { D.king, D.queen } : new[] { D.queen, D.king };
             Line(w, "Couple leaderboard", 50, 100, 700, 36, Ui.Gold);
             for (int i = 0; i < 2; i++)
             {
                 Player p = board[i];
                 int wins = 0, races = 0;
-                foreach (RaceRecord r in D.history) if (r.who == p.title) { races++; if (r.position == 1 && r.coins > 0) wins++; }
-                Line(w, (i + 1) + ".  " + p.title + " " + p.name + "     Level " + p.level + "     XP " + p.xp + "     Recent races " + races + " (first place " + wins + ")     Drives: " +
+                string slot = p == D.king ? "1" : "2";
+                foreach (RaceRecord r in D.history) if (r.who == slot || r.who == (p == D.king ? "King" : "Queen")) { races++; if (r.position == 1 && r.coins > 0) wins++; }
+                Line(w, (i + 1) + ".  " + p.name + "     Level " + p.level + "     XP " + p.xp + "     Recent races " + races + " (first place " + wins + ")     Drives: " +
                     VehicleCatalog.Find(p.selected).Name, 60, 172 + i * 70, 1620, 29, p == D.king ? Ui.Cyan : Ui.Pink);
             }
             Line(w, "Shared garage: " + D.garage.Count + " vehicles      Shared coins: " + D.coins.ToString("N0"), 50, 340, 1200, 31);
@@ -333,7 +334,7 @@ namespace DuoVerse
             Ui.Button(w, "APPLY COUPLE SKINS", 50, 470, 560, 86, Ui.Pink, () =>
             {
                 Skin(D.king.selected, 0x1456C8u, 0x20C8FFu);
-                if (D.queen.selected == D.king.selected) { Refresh(); Say("Both drive the same vehicle; King's blue applied"); return; }
+                if (D.queen.selected == D.king.selected) { Refresh(); Say("Both drive the same vehicle; blue applied"); return; }
                 Skin(D.queen.selected, 0xFF3FA4u, 0xFF30B0u);
                 Refresh(); Say("Couple skins applied");
             }, 33);
@@ -366,7 +367,12 @@ namespace DuoVerse
             Choice(w, 215, "Sound", new[] { "Off", "Low", "Mid", "High" }, Mathf.RoundToInt(s.effects * 3), n => { s.effects = n / 3f; AudioListener.volume = s.effects; });
             Choice(w, 310, "Camera", new[] { "Chase", "Far", "Hood" }, s.camera, n => s.camera = n);
             Choice(w, 405, "Steering", new[] { "Buttons", "Tilt" }, s.tilt ? 1 : 0, n => s.tilt = n == 1);
-            Choice(w, 500, "Driver", new[] { "King", "Queen" }, D.queenActive ? 1 : 0, n => D.queenActive = n == 1);
+            Choice(w, 500, "This phone", new[] { D.king.name, D.queen.name }, D.queenActive ? 1 : 0, n => D.queenActive = n == 1);
+            Line(w, "Your name", 760, 130, 300);
+            NameBox(w, 760, 176, C.Active);
+            Line(w, "Partner's name", 760, 290, 300);
+            NameBox(w, 760, 336, C.Partner);
+            Line(w, "Type the names you use in Amoria. In an online room the partner's name arrives by itself.", 760, 440, 900, 21, Ui.Faint);
             Line(w, "Keyboard: WASD or arrows, Space handbrake, Shift nitro, C camera. A game controller also works.", 50, 640, 1550, 27, Ui.Faint);
             Line(w, "Progress is saved on this phone after every change and race.", 50, 690, 1500, 27, Ui.Faint);
             Line(w, "Map data © OpenStreetMap contributors (ODbL). Textures: ambientCG (CC0). Font: Rajdhani (OFL). Icons: Material (Apache 2.0).", 50, 760, 1600, 23, Ui.Faint);

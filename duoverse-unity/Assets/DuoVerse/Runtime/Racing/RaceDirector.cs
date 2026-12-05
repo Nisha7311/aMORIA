@@ -127,9 +127,9 @@ namespace DuoVerse
             int laps = r.Mode == Mode.Drift || r.Mode == Mode.PoliceChase || r.Mode == Mode.FreeRoam ? 99 : Mathf.Max(1, rule.Laps);
             tracker = new RaceTracker(track.Checkpoints(first), laps, track.loop, r.Mode == Mode.Survival);
             tracker.Radius = track.width * 0.85f;
-            racers.Add(tracker.Add(career.Active.title + " " + career.Active.name));
+            racers.Add(tracker.Add(career.Active.name));
             for (int i = 1; i < cars.Count; i++)
-                racers.Add(tracker.Add(cars[i] == partner ? "Partner" : r.Mode == Mode.Boss ? "Champion" : Names[(i - 1) % Names.Length]));
+                racers.Add(tracker.Add(cars[i] == partner ? career.Partner.name : r.Mode == Mode.Boss ? "Champion" : Names[(i - 1) % Names.Length]));
 
             if (r.Online) JoinRemote();
 

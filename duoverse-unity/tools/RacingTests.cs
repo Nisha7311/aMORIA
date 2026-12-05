@@ -87,6 +87,12 @@ public static class RacingTests
         Check(again.Data.garage.Count == c.Data.garage.Count && again.Find(hatch.Id).parts[0] == 5 && again.Data.king.level == c.Data.king.level
             && again.Data.coins == c.Data.coins && again.Data.settings.quality == 2 && again.Data.history.Count == c.Data.history.Count, "save and load keeps progress");
 
+        Check(again.Rename(again.Active, "  Meena <b>|  ") && again.Active.name == "Meena b", "name cleaned: " + again.Active.name);
+        Check(!again.Rename(again.Active, "   ") && Career.CleanName("<>") == null, "empty name refused");
+        Check(Career.CleanName("abcdefghijklmnopqrstuvwxyz").Length == 20 && again.Partner == again.Data.queen, "name length and partner");
+        var old = js.Deserialize<SaveData>("{\"version\":1,\"coins\":77,\"king\":{\"title\":\"King\",\"name\":\"Nisha\",\"level\":4,\"selected\":\"bike-nila-100\"},\"garage\":[]}");
+        Check(new Career(old, now).Data.king.level == 4 && old.coins == 77 && old.king.name == "Nisha", "older save still loads");
+
         var t = new RaceTracker(new float[] { 0, 100, 100, 100, 100, 0, 0, 0 }, 2, true, false);
         Racer me = t.Add("me"), ai = t.Add("ai");
         t.Move(me, 0, 99, 1); t.Move(ai, 0, 50, 1);

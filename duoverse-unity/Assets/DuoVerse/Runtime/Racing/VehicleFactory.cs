@@ -230,7 +230,7 @@ namespace DuoVerse
                 Block("Floor", body, Dark, new Vector3(0, ride + 0.02f, 0), new Vector3(s.Width * 0.9f, 0.07f, length * 0.9f));
                 Block("Plate", body, Kit.Solid(new Color(0.86f, 0.87f, 0.9f), 0.5f), new Vector3(0, ride + h * 0.42f, back - 0.012f), new Vector3(0.46f, 0.13f, 0.01f));
                 if (spec.Id == VehicleCatalog.KingRide || spec.Id == VehicleCatalog.QueenRide)
-                    Label(body, "King ♥ Queen", new Vector3(0, ride + h * 0.42f, back - 0.03f), 0.02f, new Color(0.7f, 0.05f, 0.4f), Quaternion.identity);
+                    Label(body, GameState.Career.Data.king.name + " ♥ " + GameState.Career.Data.queen.name, new Vector3(0, ride + h * 0.42f, back - 0.03f), 0.016f, new Color(0.7f, 0.05f, 0.4f), Quaternion.identity);
 
                 if (owned.kit >= 1)
                 {

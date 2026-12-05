@@ -91,6 +91,13 @@ local.properties; Assets/Resources/online.json is ignored by Git). A room is pro
 only by its code until the Amoria identity bridge exists. Public sign-ups were last
 seen enabled and should be turned off.
 
+### APK 0.5.0: player names
+
+Owner asked to drop King and Queen and use the Amoria names. The titles are gone;
+both names are editable in Settings and a partner's name arrives through the online
+room. Reading them from Amoria itself waits for the integration. Racing tests 37/37,
+including loading an older save. Signature verified; not tested on a phone.
+
 ### Open
 
 | Item | Needs |

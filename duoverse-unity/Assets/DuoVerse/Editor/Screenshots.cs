@@ -22,6 +22,7 @@ namespace DuoVerse.EditorTools
             Dashboard("Garage", "2_garage");
             Dashboard("Races", "3_races");
             Dashboard("Multiplayer", "5_multiplayer");
+            Dashboard("Settings", "6_settings");
             Race(Mode.Circuit, "4_race");
         }
 
