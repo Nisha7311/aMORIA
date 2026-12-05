@@ -21,7 +21,9 @@ namespace DuoVerse
         public void Build()
         {
             Pilot = JsonUtility.FromJson<GeoPilot>(data.text);
-            GeoTerrain t = JsonUtility.FromJson<GeoTerrain>(terrainData.text);
+            // Without an elevation file the ground is flat.
+            GeoTerrain t = terrainData != null ? JsonUtility.FromJson<GeoTerrain>(terrainData.text)
+                : new GeoTerrain { min_x = -800, min_z = -800, spacing = 10, size = 161, heights = new float[161 * 161] };
             Terrain = new TerrainGrid(t.min_x, t.min_z, t.spacing, t.size, t.heights);
             BuildGround();
             BuildFlatLayers();

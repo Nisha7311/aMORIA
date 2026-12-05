@@ -27,6 +27,12 @@ Ollama was closed to free memory, with the owner's approval.
 - Git bundle, signing key and `local.properties` copied to `D:\DuoVerse\backups`
   (same laptop: an off-laptop copy is still needed).
 
+### Owner decision: art budget
+
+**Free assets only** (CC0 or attribution licences). Realistic quality is the goal;
+where free assets cannot reach it, say so. Order: playable APK, then textures, sky
+and lighting, then character, motorcycle, temple.
+
 ### Written, not yet compiled by Unity
 
 Elevation converter (`tools/elevation.py`), terrain-following world, temple roof
@@ -37,13 +43,15 @@ All models and sounds are made in code: developer art, **not** the realistic fin
 ### Verified
 
 Geometry tests: 24 of 24 passed.
+Elevation: Copernicus GLO-30 tile (34,311,122 bytes) processed into a 161 x 161 grid,
+10 m spacing, 18.9 m of estimated relief (48.8 to 67.7 m), steepest step 0.69 m per 10 m.
 
 ### Open
 
 | Item | Needs |
 |---|---|
 | Compile and build the APK | Unity install finished; owner signs in to Unity |
-| `thanjavur_terrain.json` | Copernicus tile download, then `elevation.py` |
+| Check terrain against survey data or a site visit | Elevation is an estimate from a 30 m surface model |
 | Amoria 0.7.0 build and tests | Android SDK from the Unity install |
 | Phone tests | An APK; both phones with USB debugging |
 | Realistic character, vehicles, temple | Licensed or commissioned models |

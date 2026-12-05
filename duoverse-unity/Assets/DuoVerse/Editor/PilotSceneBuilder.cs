@@ -34,7 +34,8 @@ namespace DuoVerse.EditorTools
 
             WorldBuilder world = new GameObject("World").AddComponent<WorldBuilder>();
             world.data = Text("Assets/Resources/Geo/thanjavur_pilot.json");
-            world.terrainData = Text("Assets/Resources/Geo/thanjavur_terrain.json");
+            world.terrainData = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Geo/thanjavur_terrain.json");
+            if (world.terrainData == null) Debug.LogWarning("No elevation file: the pilot ground will be flat");
             world.ground = Mat("Ground", new Color(0.52f, 0.43f, 0.31f));
             world.road = Mat("Road", new Color(0.17f, 0.17f, 0.18f));
             world.wall = Mat("Wall", new Color(0.82f, 0.74f, 0.62f));
