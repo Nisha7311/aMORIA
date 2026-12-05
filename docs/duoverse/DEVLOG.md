@@ -33,7 +33,7 @@ Ollama was closed to free memory, with the owner's approval.
 where free assets cannot reach it, say so. Order: playable APK, then textures, sky
 and lighting, then character, motorcycle, temple.
 
-### Written, not yet compiled by Unity
+### Written before the first compile
 
 Elevation converter (`tools/elevation.py`), terrain-following world, temple roof
 shapes, scattered palms, jointed character with procedural animation, crouch,
@@ -46,12 +46,19 @@ Geometry tests: 24 of 24 passed.
 Elevation: Copernicus GLO-30 tile (34,311,122 bytes) processed into a 161 x 161 grid,
 10 m spacing, 18.9 m of estimated relief (48.8 to 67.7 m), steepest step 0.69 m per 10 m.
 
+### First APK (01:38)
+
+Unity 6000.3.30f1 built `duoverse-unity/Builds/DuoVerse-devtest-0.1.0.apk` on the first
+attempt: 27,507,816 bytes, `com.duoverse.devtest`, arm64-v8a, min SDK 26, target 36,
+debug-signed (v2), 16 KB alignment check passed. SHA-256 `9A7584B9...BE1D`.
+Build time about 38 minutes. **Not yet run on any device.**
+
 ### Open
 
 | Item | Needs |
 |---|---|
-| Compile and build the APK | Unity install finished; owner signs in to Unity |
+| Install and test on both phones | USB debugging, or copy the APK by hand |
 | Check terrain against survey data or a site visit | Elevation is an estimate from a 30 m surface model |
 | Amoria 0.7.0 build and tests | Android SDK from the Unity install |
 | Phone tests | An APK; both phones with USB debugging |
-| Realistic character, vehicles, temple | Licensed or commissioned models |
+| Realistic character, vehicles, temple | Free licensed models, or modelled in house |

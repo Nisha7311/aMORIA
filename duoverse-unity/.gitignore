@@ -9,3 +9,4 @@ Builds/
 *.keystore
 *.csproj
 *.sln
+.utmp/
