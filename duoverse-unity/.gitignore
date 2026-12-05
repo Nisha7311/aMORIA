@@ -1,0 +1,11 @@
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+Builds/
+*.apk
+*.aab
+*.keystore
+*.csproj
+*.sln

@@ -79,3 +79,26 @@ Resume when either:
 - the employer has clearly given permission.
 
 Phase 1 has not started. No game code or game APK exists.
+
+## Options and costs (searched 2026-12-05; nothing signed up for or bought)
+
+Every option below needs the project to leave this laptop, so each needs the employer
+permission that is currently "No or unsure". Prices are from search results and must be
+rechecked on the vendor's own page.
+
+| Option | Requirements | Cost | Fit |
+|---|---|---|---|
+| Unity Build Automation | Unity account; private Git repository or Unity Version Control | Free monthly minutes (200 Windows Micro listed); then billed per minute, sources disagree (about US$0.02 to 0.07); card needed beyond free use [W] | Best candidate; Personal-plan coverage and Android machine type unconfirmed |
+| GitHub Actions + GameCI | GitHub repository; Unity licence file made with Unity Hub on a computer | Free plan lists 2,000 minutes for private repositories; secondary sources report a change to a dollar allowance [W] | Blocked without a computer for the licence |
+| Codemagic | Account, repository, Unity licence | Free minutes are for macOS machines; other time about US$0.045 to 0.095 per minute [W] | Unity licence handling for Personal unconfirmed |
+| Rented cloud Windows PC | Account, payment, remote desktop from a permitted device | Hourly or monthly fee; not priced | Gives a real editor; always paid |
+| Borrowed or personal computer | Hardware, Unity account | No service fee | Most reliable |
+
+Sources: https://unity.com/products/pricing-updates ·
+https://unity.com/products ·
+https://docs.github.com/en/billing/concepts/product-billing/github-actions ·
+https://game.ci/docs/github/activation/ ·
+https://indieappstack.com/tools/codemagic (third party)
+
+A cloud build without an editor cannot do visual work: placing art, animation setup,
+vehicle tuning. Expect a computer to be necessary before Phase 1 can meet its goals.

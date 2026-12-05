@@ -106,7 +106,7 @@ way and claim no anti-cheat protection.
 | Phase | State |
 |---|---|
 | 0 Protect Amoria | Code in Git, baseline built, key copied, database state verified, project in a permanent local folder. **Waiting on you:** database export, backup copy off this PC, disable sign-ups, phone checks |
-| 1 Unity prototype | Blocked: Unity not installed |
+| 1 Unity prototype | Data and unverified scripts prepared; build blocked. See STATUS.md |
 | 2 Multiplayer prototype | Blocked: Phase 1, Photon app ID, two phones |
 | 3-6 | Not started |
 
