@@ -22,17 +22,17 @@ the baseline itself, and the rules for the next phases.
 - [V] Signed-out probes now answer "permission denied" for functions and tables from
   `0005`, `0006` and `0007`: they are applied. `0001`-`0003` respond.
 - [R] Saving a partner nickname works.
-- [U] `0004` and the scheduler job cannot be seen signed out. Run
-  `supabase/tools/verify_state.sql`; every row should be `true`.
+- [R] `supabase/tools/verify_state.sql` was run on 2026-12-05: every row true,
+  including `0004` and the active scheduler job.
 - [V] No `duo_*` table exists.
-- [V] New sign-ups are still allowed. Turn them off in the dashboard.
+- [V] New sign-ups were still allowed when checked after that. Turn them off in the dashboard.
 - [U] No migration history table is kept: files are pasted by hand. Record the date of
   each run here:
 
 | Migration | Run on |
 |---|---|
 | 0001-0003 | before 2026-12-05 [R] |
-| 0004-0007 | 2026-12-05, 0004 unconfirmed |
+| 0004-0007 | 2026-12-05, confirmed by verify_state.sql [R] |
 
 ## Database backup (owner action)
 
@@ -105,7 +105,7 @@ way and claim no anti-cheat protection.
 
 | Phase | State |
 |---|---|
-| 0 Protect Amoria | Code in Git, baseline built, key copied, scripts written. **Waiting on you:** permanent copy, database export, `verify_state.sql`, phone checks |
+| 0 Protect Amoria | Code in Git, baseline built, key copied, database state verified, project in a permanent local folder. **Waiting on you:** database export, backup copy off this PC, disable sign-ups, phone checks |
 | 1 Unity prototype | Blocked: Unity not installed |
 | 2 Multiplayer prototype | Blocked: Phase 1, Photon app ID, two phones |
 | 3-6 | Not started |
