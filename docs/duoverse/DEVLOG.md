@@ -98,6 +98,12 @@ both names are editable in Settings and a partner's name arrives through the onl
 room. Reading them from Amoria itself waits for the integration. Racing tests 37/37,
 including loading an older save. Signature verified; not tested on a phone.
 
+### Phone report: multiplayer
+
+Owner reported on 2026-12-06 that the two-player room connects (APK version taken to be
+the latest sent, 0.5.0; not stated). Online race start, partner movement, results,
+reconnection, frame rate and heat: not yet reported.
+
 ### Open
 
 | Item | Needs |
