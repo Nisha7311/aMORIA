@@ -53,6 +53,11 @@ attempt: 27,507,816 bytes, `com.duoverse.devtest`, arm64-v8a, min SDK 26, target
 debug-signed (v2), 16 KB alignment check passed. SHA-256 `9A7584B9...BE1D`.
 Build time about 38 minutes. **Not yet run on any device.**
 
+### Phone report
+
+Owner reported on 2026-12-06 that the game runs. Phone model, second phone, controls,
+frame rate, heat and memory: not yet reported.
+
 ### Open
 
 | Item | Needs |
