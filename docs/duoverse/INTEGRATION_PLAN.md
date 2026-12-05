@@ -56,7 +56,8 @@ Amoria 0.7.0 (`ef67ae1`) has never been compiled or tested.
 | Smoothness | about 10 updates a second with smoothing; enough for two friends, not for tight contact racing | built for games, better |
 | Limits | free-plan message quota; must be checked on the plan page | free tier by concurrent users; check |
 
-Recommendation: start with Supabase Realtime for private two-player rooms.
+Owner's choice (2026-12-06): Supabase Realtime. Implemented in test APK 0.4.0 with
+room codes; identity through Amoria is still to be added.
 
 ## The 17 reference screens
 
@@ -72,7 +73,7 @@ design, not this DuoVerse purple design.
 | 5 | 38 districts map | Missing; only Thanjavur has a world |
 | 6 | Thanjavur locations | Missing |
 | 7 | Missions (story) | Missing; daily and weekly missions exist |
-| 8 | Multiplayer lobby | Missing; no networking yet |
+| 8 | Multiplayer lobby | Create and join room working in 0.4.0 (untested on phones); needs restyle |
 | 9 | Player profile | Partly (King and Queen screen) |
 | 10 | Inventory | Missing |
 | 11 | Racing mode | Working in the racing build, on invented tracks |

@@ -242,15 +242,6 @@ namespace DuoVerse
             Ui.Button(w, "VIEW", 480, 772, 220, 62, Ui.Purple, () => Open("Rewards"), 28);
         }
 
-        void Multiplayer()
-        {
-            RectTransform w = Window("Multiplayer");
-            Line(w, "Online play on two phones is not built yet.", 50, 130, 1400, 44, Ui.Gold);
-            Line(w, "It needs real networking (planned: Photon Fusion) and a service account. Nothing here pretends to be online.", 50, 210, 1600, 29);
-            Line(w, "Available now: couple racing with your partner driven by the computer.", 50, 270, 1600, 29, Ui.Cyan);
-            Ui.Button(w, "COUPLE RACE WITH AI PARTNER", 50, 360, 760, 110, Ui.Pink, () => Race(Mode.Street, true), 38);
-        }
-
         void QuestRows(RectTransform w, List<Quest> list, float y, string heading)
         {
             Line(w, heading, 44, y, 600, 34, Ui.Gold);

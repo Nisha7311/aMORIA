@@ -103,23 +103,56 @@ namespace DuoVerse.EditorTools
             EditorSceneManager.SaveScene(scene, HubPath);
         }
 
-        /// <summary>A violet sunset for the dashboard.</summary>
+        /// <summary>A painted violet sunset for the dashboard, generated here.</summary>
         static Material DuskSky()
         {
+            const int width = 1024, height = 512;
+            string image = Folder + "/Dusk.png";
+            if (!File.Exists(image))
+            {
+                var t = new Texture2D(width, height, TextureFormat.RGB24, false);
+                var stops = new[] { 0f, 0.46f, 0.5f, 0.53f, 0.58f, 0.68f, 0.82f, 1f };
+                var colours = new[]
+                {
+                    new Color(0.05f, 0.04f, 0.1f), new Color(0.2f, 0.1f, 0.25f), new Color(1f, 0.56f, 0.34f), new Color(0.96f, 0.4f, 0.5f),
+                    new Color(0.66f, 0.28f, 0.62f), new Color(0.36f, 0.21f, 0.58f), new Color(0.13f, 0.12f, 0.36f), new Color(0.04f, 0.05f, 0.18f)
+                };
+                for (int y = 0; y < height; y++)
+                    for (int x = 0; x < width; x++)
+                    {
+                        float v = (y + 0.5f) / height, u = (x + 0.5f) / width;
+                        int k = 0;
+                        while (k < stops.Length - 2 && v > stops[k + 1]) k++;
+                        Color c = Color.Lerp(colours[k], colours[k + 1], Mathf.InverseLerp(stops[k], stops[k + 1], v));
+                        // The sun sits straight ahead of the dashboard camera, just above the horizon.
+                        float du = (u - 0.264f) * 2f, dv = v - 0.545f;
+                        float d = Mathf.Sqrt(du * du + dv * dv);
+                        c += new Color(1f, 0.6f, 0.25f) * Mathf.Exp(-d * 18f) * 0.8f;
+                        if (d < 0.016f) c = new Color(1f, 0.93f, 0.72f);
+                        float cloud = Mathf.PerlinNoise(u * 14f, v * 46f) * Mathf.PerlinNoise(u * 33f + 7f, v * 80f);
+                        float band = Mathf.Clamp01(1 - Mathf.Abs(v - 0.63f) / 0.11f);
+                        c = Color.Lerp(c, new Color(1f, 0.5f, 0.6f), Mathf.Clamp01((cloud - 0.24f) * 3.2f) * band);
+                        t.SetPixel(x, y, c);
+                    }
+                File.WriteAllBytes(image, t.EncodeToPNG());
+                Object.DestroyImmediate(t);
+                AssetDatabase.ImportAsset(image);
+            }
             string path = Folder + "/Sky dusk.mat";
             Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null)
             {
-                m = new Material(Shader.Find("Skybox/Procedural"));
+                m = new Material(Shader.Find("Skybox/Panoramic"));
                 AssetDatabase.CreateAsset(m, path);
             }
-            m.SetFloat("_SunSize", 0.06f);
-            m.SetColor("_SkyTint", new Color(0.75f, 0.35f, 0.85f));
-            m.SetColor("_GroundColor", new Color(0.2f, 0.13f, 0.32f));
+            m.shader = Shader.Find("Skybox/Panoramic");
+            m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(image));
+            m.SetFloat("_Mapping", 1f);
+            m.EnableKeyword("_MAPPING_LATITUDE_LONGITUDE_LAYOUT");
+            m.SetFloat("_Exposure", 1.1f);
             EditorUtility.SetDirty(m);
             return m;
         }
-
         static void CreateRace()
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);

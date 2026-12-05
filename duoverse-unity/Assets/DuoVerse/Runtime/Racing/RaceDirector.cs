@@ -91,13 +91,13 @@ namespace DuoVerse
 
             Career career = GameState.Career;
             VehicleSpec mine = VehicleCatalog.Find(career.Active.selected);
-            int opponents = r.Mode == Mode.Traffic ? 3 : rule.Opponents;
+            int opponents = r.Online ? 0 : r.Mode == Mode.Traffic ? 3 : rule.Opponents;
             int first = track.loop ? 0 : 6;
             var grid = new List<Vector3>();
             for (int i = 0; i <= opponents + 1; i++) grid.Add(Slot(first, i));
 
             playerIndex = first;
-            player = Spawn(mine, career.Find(mine.Id), grid[0], first);
+            player = Spawn(mine, career.Find(mine.Id), grid[r.Online && Online.Room != null && !Online.Room.Host ? 1 : 0], first);
             player.GetComponent<EngineAudio>().player = true;
 
             List<VehicleSpec> field = Field(mine, r.Mode == Mode.Boss);
@@ -122,7 +122,7 @@ namespace DuoVerse
                 var ai = partner.gameObject.AddComponent<AiDriver>();
                 ai.car = partner; ai.track = track; ai.Place(first); ai.skill = 0.88f; ai.lane = track.width * 0.25f;
             }
-            if (r.Mode == Mode.Traffic) Traffic(random);
+            if (r.Mode == Mode.Traffic && !r.Online) Traffic(random);
 
             int laps = r.Mode == Mode.Drift || r.Mode == Mode.PoliceChase || r.Mode == Mode.FreeRoam ? 99 : Mathf.Max(1, rule.Laps);
             tracker = new RaceTracker(track.Checkpoints(first), laps, track.loop, r.Mode == Mode.Survival);
@@ -130,6 +130,8 @@ namespace DuoVerse
             racers.Add(tracker.Add(career.Active.title + " " + career.Active.name));
             for (int i = 1; i < cars.Count; i++)
                 racers.Add(tracker.Add(cars[i] == partner ? "Partner" : r.Mode == Mode.Boss ? "Champion" : Names[(i - 1) % Names.Length]));
+
+            if (r.Online) JoinRemote();
 
             float par = (track.Length - 20f) / (player.perf.TopSpeed * 0.62f) + 3f;
             target = r.Mode == Mode.TimeTrial ? par : r.Mode == Mode.Drift ? 1800f + career.GarageLevel * 40f : rule.TimeLimit;
@@ -200,6 +202,7 @@ namespace DuoVerse
         {
             if (player == null) return;
             ReadInput();
+            if (request.Online && !Handshake()) { Hud(); return; }
             if (countdown > 0)
             {
                 countdown -= Time.deltaTime;
@@ -235,6 +238,8 @@ namespace DuoVerse
                 // The partner waits when left behind, so the pair can stay together.
                 partner.speedScale = Vector3.Dot(partner.transform.position - player.transform.position, player.transform.forward) < -12f ? 1.18f : close ? 1f : 0.82f;
             }
+
+            if (request.Online) TrackRemote();
 
             Racer me = racers[0];
             switch (request.Mode)
@@ -308,13 +313,14 @@ namespace DuoVerse
                 }
             }
             GameState.Save();
+            if (request.Online && Online.Room != null && outcome.Completed) Online.Room.Finished(clock);
             Results(pay);
         }
 
         public void Quit()
         {
             if (!over) { GameState.Career.Drove(player.Metres, player.drift.Drifts); }
-            GameState.HubScreen = "Home";
+            GameState.HubScreen = request.Online ? "Multiplayer" : "Home";
             GameState.Go(GameState.HubScene);
         }
     }

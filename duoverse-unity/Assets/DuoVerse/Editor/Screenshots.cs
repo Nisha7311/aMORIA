@@ -15,11 +15,13 @@ namespace DuoVerse.EditorTools
         [MenuItem("DuoVerse/Capture screenshots")]
         public static void Capture()
         {
+            BuildAndroid.OnlineConfig();
             PilotSceneBuilder.Create();
             Directory.CreateDirectory("Builds/shots");
             Dashboard("Home", "1_home");
             Dashboard("Garage", "2_garage");
             Dashboard("Races", "3_races");
+            Dashboard("Multiplayer", "5_multiplayer");
             Race(Mode.Circuit, "4_race");
         }
 

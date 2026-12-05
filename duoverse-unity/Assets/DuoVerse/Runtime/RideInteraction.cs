@@ -14,6 +14,8 @@ namespace DuoVerse
 
         ChaseCamera chase;
         bool riding;
+
+        public bool Riding { get { return riding; } }
         float counted, savedAt;
         int countedDrifts;
 
@@ -43,7 +45,7 @@ namespace DuoVerse
         public void Leave()
         {
             if (bike != null) Bank();
-            GameState.HubScreen = "Home";
+            GameState.HubScreen = Online.Room != null ? "Multiplayer" : "Home";
             GameState.Go(GameState.HubScene);
         }
 

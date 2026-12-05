@@ -25,6 +25,7 @@ namespace DuoVerse
             ride.bike = CarController.Create(spec, career.Find(spec.Id), new Vector3(x - 2.6f, world.Terrain.Sample(x - 2.6f, z) + 0.3f, z + 0.5f), Quaternion.Euler(0, -90, 0));
             ride.bike.locked = true;
             AudioListener.volume = GameState.Effects;
+            if (Online.Room != null) gameObject.AddComponent<OnlineWorld>().ride = ride;
             Physics.SyncTransforms();
         }
     }

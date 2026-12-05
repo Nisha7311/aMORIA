@@ -11,7 +11,7 @@ namespace DuoVerse
     public class RaceRequest
     {
         public Mode Mode = Mode.Street;
-        public bool Couple;
+        public bool Couple, Online;
         public int Round;
         public int[] Points;
     }
@@ -93,6 +93,13 @@ namespace DuoVerse
             Save();
             Go(RaceScene);
             return null;
+        }
+
+        /// <summary>A two-phone race. Both build the same track from the shared seed.</summary>
+        public static void StartOnlineRace(Mode mode, int seed)
+        {
+            Request = new RaceRequest { Mode = mode, Online = true, Round = seed % 60, Points = new int[8] };
+            Go(RaceScene);
         }
 
         public static void Go(string scene)

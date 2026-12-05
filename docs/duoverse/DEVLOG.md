@@ -72,6 +72,25 @@ Started: rules only (`Core/Racing`): 102 fictional vehicle definitions, unlockin
 upgrades, energy, quests, achievements, rewards, race tracking, save data.
 33 of 33 tests passed outside Unity. Nothing of it is in an APK or visible in the game.
 
+### APK 0.3.0 (02:25) and 0.4.0 (02:35): racing universe and online rooms
+
+0.3.0: dashboard, 102 vehicles, garage, 11 race modes plus open world, progression and
+saving. 38,874,861 bytes.
+
+0.4.0: private two-player rooms over Supabase Realtime (owner chose Supabase), online
+Street, Circuit, Drag and Off-road races, shared Thanjavur. 40,123,139 bytes, same
+signing key as earlier test builds, signature verified. First 0.4.0 compile failed on a
+type name clash (Pose); renamed.
+
+Verified on this PC: geometry tests 24/24, racing rules 33/33, and two sockets joining
+one random room with delivery both ways (about 50 ms); nothing was written to the
+database. **Not verified: anything on a phone, including multiplayer between phones.**
+
+The game build contains the project's publishable key (from the untracked
+local.properties; Assets/Resources/online.json is ignored by Git). A room is protected
+only by its code until the Amoria identity bridge exists. Public sign-ups were last
+seen enabled and should be turned off.
+
 ### Open
 
 | Item | Needs |

@@ -10,3 +10,5 @@ Builds/
 *.csproj
 *.sln
 .utmp/
+Assets/Resources/online.json
+Assets/Resources/online.json.meta

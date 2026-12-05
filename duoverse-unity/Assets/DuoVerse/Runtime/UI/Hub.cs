@@ -60,6 +60,7 @@ namespace DuoVerse
         void Update()
         {
             if (toast != null && toast.text.Length > 0 && Time.unscaledTime > toastUntil) toast.text = "";
+            WatchRoom();
             if (Input.GetKeyDown(KeyCode.Escape)) { if (current != "Home") Open("Home"); else { GameState.Save(); Application.Quit(); } }
         }
 
@@ -124,7 +125,7 @@ namespace DuoVerse
             Square(1768, 72, Ui.Mail, Ui.Cyan, () => Open("History"), false);
             Square(1855, 66, Ui.Gear, Ui.Cyan, () => Open("Settings"), false);
             bool online = Application.internetReachability != NetworkReachability.NotReachable;
-            Square(1928, 64, Ui.Wifi, online ? Ui.Green : Ui.Faint, () => Say(online ? "Internet available. Online racing is not built yet." : "Offline. The whole game works offline."), false);
+            Square(1928, 64, Ui.Wifi, online ? Ui.Green : Ui.Faint, () => { if (online) Open("Multiplayer"); else Say("Offline. Everything except online rooms works offline."); }, false);
         }
 
         void PlayerCard(Player p, float x, float width, Color colour, bool queen)

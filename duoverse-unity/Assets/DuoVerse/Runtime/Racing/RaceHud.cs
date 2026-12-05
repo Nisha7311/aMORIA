@@ -138,6 +138,7 @@ namespace DuoVerse
             if (request.Mode == Mode.TimeTrial) text = "Target " + Time2(target);
             if (request.Mode == Mode.PoliceChase) text = caught > 0.3f ? "POLICE ON YOU! " + Mathf.RoundToInt(caught / 3f * 100) + "%" : "Keep moving until the timer ends";
             if (request.Mode == Mode.Championship) text = "Round " + (request.Round + 1) + " of 3    Your points " + request.Points[0];
+            if (request.Online) text = OnlineStatus(text);
             info.text = text;
         }
 
@@ -157,13 +158,15 @@ namespace DuoVerse
         {
             if (over) return;
             if (Time.timeScale == 0) { Resume(); return; }
-            Time.timeScale = 0;
-            Overlay("PAUSED", Ui.Cyan);
+            if (overlay != null) { Resume(); return; }
+            // An online race cannot be frozen: the partner keeps driving.
+            Time.timeScale = request.Online ? 1 : 0;
+            Overlay(request.Online ? "MENU" : "PAUSED", Ui.Cyan);
             Transform box = overlay.GetChild(0);
             Ui.Button(box, "RESUME", 300, 260, 500, 110, Ui.Green, Resume, 44);
-            Ui.Button(box, "RESTART", 300, 400, 500, 110, Ui.Gold, Restart, 44);
+            if (!request.Online) Ui.Button(box, "RESTART", 300, 400, 500, 110, Ui.Gold, Restart, 44);
             Ui.Button(box, "QUIT RACE", 300, 540, 500, 110, Ui.Pink, Quit, 44);
-            Ui.Label(box, "Restarting costs energy again. Quitting gives no prize.", 0, 700, 1100, 50, 28, Ui.Faint, TextAnchor.MiddleCenter);
+            Ui.Label(box, request.Online ? "Quitting returns to your room. No prize." : "Restarting costs energy again. Quitting gives no prize.", 0, 700, 1100, 50, 28, Ui.Faint, TextAnchor.MiddleCenter);
         }
 
         void Resume() { Time.timeScale = 1; if (overlay != null) Destroy(overlay.gameObject); overlay = null; }
@@ -196,8 +199,12 @@ namespace DuoVerse
             {
                 Row(box, ref y, "Reward: +" + record.coins.ToString("N0") + " coins    +" + record.xp + " XP", Ui.Gold);
                 if (outcome.ChampionshipWon) Row(box, ref y, "CHAMPIONSHIP WON", Ui.Gold);
-                Ui.Button(box, "CONTINUE", 160, 730, 360, 100, Ui.Pink, Quit, 40);
-                Ui.Button(box, "RACE AGAIN", 580, 730, 360, 100, Ui.Cyan, Restart, 40);
+                if (request.Online) Ui.Button(box, "BACK TO ROOM", 330, 730, 440, 100, Ui.Pink, Quit, 40);
+                else
+                {
+                    Ui.Button(box, "CONTINUE", 160, 730, 360, 100, Ui.Pink, Quit, 40);
+                    Ui.Button(box, "RACE AGAIN", 580, 730, 360, 100, Ui.Cyan, Restart, 40);
+                }
             }
             else
             {
