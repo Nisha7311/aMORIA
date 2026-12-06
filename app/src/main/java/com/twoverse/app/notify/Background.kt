@@ -137,7 +137,12 @@ class BootReceiver : BroadcastReceiver() {
             SyncWorker.schedule(context)
             WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<SyncWorker>().build())
             // Restore alarms from the saved copy at once, even without a connection.
-            background(context) { if (it.openCachedSpace()) Alarms.refresh(it) }
+            // (A receiver may call goAsync only once, so both jobs share one block.)
+            background(context) {
+                if (it.openCachedSpace()) Alarms.refresh(it)
+                // Routine alarms are also lost on restart; rebuild them and report anything missed meanwhile.
+                RoutineScheduler.rescheduleAll(it, catchUp = true)
+            }
         }
     }
 }

@@ -52,6 +52,8 @@
 
         <receiver android:name=".notify.AlarmReceiver" android:exported="false" />
         <receiver android:name=".notify.ReminderActionReceiver" android:exported="false" />
+        <receiver android:name=".notify.RoutineAlarmReceiver" android:exported="false" />
+        <receiver android:name=".notify.RoutineActionReceiver" android:exported="false" />
         <receiver android:name=".notify.BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

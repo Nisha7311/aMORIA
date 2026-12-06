@@ -162,6 +162,17 @@ fun MoreScreen(space: Space, state: UiState, viewModel: AppViewModel) {
         TextButton(onClick = { space.app.scope.launch { space.app.syncAndNotify() } }) { Text("Sync now") }
     }
 
+    Panel(onClick = { space.navigate("routines") }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            ThemedIcon("⏰", 22)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text("Smart Reminders", fontSize = 16.sp)
+                Hint("Water, meals, medicine, breaks. Funny nudges all day")
+            }
+            Text("›", color = Gold, fontSize = 24.sp)
+        }
+    }
+
     Panel(onClick = { space.navigate("sounds") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ThemedIcon("🔔", 22)

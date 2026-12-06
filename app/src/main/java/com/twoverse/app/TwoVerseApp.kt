@@ -41,6 +41,9 @@ import com.twoverse.app.notify.Alarms
 import com.twoverse.app.notify.Notifier
 import com.twoverse.app.notify.Push
 import com.twoverse.app.notify.Settings
+import com.twoverse.app.notify.RoutineGuardWorker
+import com.twoverse.app.notify.RoutineScheduler
+import com.twoverse.app.notify.RoutineStore
 import com.twoverse.app.notify.SyncWorker
 import com.twoverse.app.data.AppearanceController
 import com.twoverse.app.data.AppearancePreferences
@@ -89,6 +92,7 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
     val cache: SnapshotCache by lazy { RoomSnapshotCache(database) }
     val engine by lazy { SyncEngine(RoomItemStore(database), backend, File(filesDir, "media")) }
     val settings by lazy { Settings(this) }
+    val routines by lazy { RoutineStore(this) }
     val appearance by lazy { AppearanceController(AppearancePreferences(this)) { if (isConfigured) backend else null } }
     val callReport by lazy { CallReport(this) }
     val visibility = Visibility()
@@ -139,6 +143,9 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
             Push.start(this)
             SyncWorker.schedule(this)
             watchCalls()
+            // Reminder alarms are rebuilt on every start and re-checked every half hour.
+            RoutineGuardWorker.schedule(this)
+            RoutineScheduler.refresh(this, catchUp = true)
         }
         scope.launch { visibility.visible.collect { if (!it) preview.stop() } }
     }
@@ -217,7 +224,20 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         announceMissedCalls()
         keepPortraits()
         Alarms.refresh(this)
+        watchRoutines()
         return ok
+    }
+
+    private var routineSignature = ""
+
+    /** A shared routine that arrived, changed or was deleted needs its alarm set, moved or cancelled. */
+    private fun watchRoutines() {
+        val signature = engine.state.value.items.filter { it.kind == "routine" }
+            .joinToString("|") { "${it.id}:${it.deleted}:${it.data.hashCode()}" }
+        if (signature != routineSignature) {
+            routineSignature = signature
+            RoutineScheduler.refresh(this)
+        }
     }
 
     /** Tells the partner their messages reached this phone. */
@@ -316,6 +336,7 @@ open class TwoVerseApp : Application(), ImageLoaderFactory {
         // Done before signing out, so this phone stops receiving the account's pushes.
         Push.currentToken()?.let { runCatching { backend.unregisterDevice(it) } }
         Alarms.schedule(this, emptyList())
+        RoutineScheduler.cancelAll(this)
         engine.wipe()
         File(cacheDir, "shared").deleteRecursively()
         settings.forgetAccount()

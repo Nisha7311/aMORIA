@@ -30,8 +30,8 @@ android {
         applicationId = "com.twoverse.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.8.0"
+        versionCode = 13
+        versionName = "0.9.0"
         buildConfigField("String", "SUPABASE_URL", config("SUPABASE_URL"))
         buildConfigField("String", "SUPABASE_ANON_KEY", config("SUPABASE_ANON_KEY"))
         // Optional: instant push (Firebase) and a call relay (TURN). See docs/SETUP.md.

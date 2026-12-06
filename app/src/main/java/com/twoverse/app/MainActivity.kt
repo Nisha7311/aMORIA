@@ -71,7 +71,7 @@ class MainActivity : ComponentActivity() {
     private fun readTarget(intent: Intent) {
         val value = intent.getStringExtra(TARGET) ?: return
         // The activity is exported, so only known screen names are accepted.
-        if (value in listOf("chat", "money", "plans", "tasks", "goals", "memories", "call", "nudges")) target.value = value
+        if (value in listOf("chat", "money", "plans", "tasks", "goals", "memories", "call", "nudges", "routines")) target.value = value
     }
 
     companion object {
